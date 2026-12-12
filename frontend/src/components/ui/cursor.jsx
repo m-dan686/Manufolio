@@ -1,14 +1,14 @@
-import React, { useEffect, useState } from 'react';
-import { motion } from 'framer-motion';
+import React, { useEffect, useState } from "react";
+import { motion } from "framer-motion";
 
 export function Cursor() {
   const [position, setPosition] = useState({ x: 0, y: 0 });
   const [isVisible, setIsVisible] = useState(false);
 
   useEffect(() => {
-    // Disable custom cursor on mobile/touch pointer devices
+    if (typeof window === "undefined" || typeof window.matchMedia !== "function") return undefined;
     const mql = window.matchMedia("(pointer: fine)");
-    if (!mql.matches) return;
+    if (!mql.matches) return undefined;
 
     const handleMouseMove = (e) => {
       setPosition({ x: e.clientX, y: e.clientY });
@@ -19,12 +19,12 @@ export function Cursor() {
       setIsVisible(false);
     };
 
-    window.addEventListener('mousemove', handleMouseMove);
-    document.addEventListener('mouseleave', handleMouseLeave);
+    window.addEventListener("mousemove", handleMouseMove, { passive: true });
+    document.addEventListener("mouseleave", handleMouseLeave);
 
     return () => {
-      window.removeEventListener('mousemove', handleMouseMove);
-      document.removeEventListener('mouseleave', handleMouseLeave);
+      window.removeEventListener("mousemove", handleMouseMove);
+      document.removeEventListener("mouseleave", handleMouseLeave);
     };
   }, []);
 
@@ -37,10 +37,9 @@ export function Cursor() {
         left: position.x - 12,
         top: position.y - 12,
       }}
-      animate={{
-        scale: 1,
-      }}
-      transition={{ type: 'spring', damping: 30, mass: 0.2, stiffness: 450 }}
+      animate={{ scale: 1 }}
+      transition={{ type: "spring", damping: 30, mass: 0.2, stiffness: 450 }}
+      aria-hidden="true"
     />
   );
 }

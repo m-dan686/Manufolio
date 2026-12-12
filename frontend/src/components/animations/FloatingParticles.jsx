@@ -1,17 +1,17 @@
-import React, { useMemo } from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
+import React, { useMemo } from "react";
+import { motion, useReducedMotion } from "framer-motion";
 
 const FloatingParticles = () => {
   const shouldReduceMotion = useReducedMotion();
 
   const particles = useMemo(() => {
-    const isMobile = typeof window !== 'undefined' && window.innerWidth < 768;
+    const isMobile = typeof window !== "undefined" && window.innerWidth < 768;
     const count = isMobile ? 15 : 30;
     const colorPalette = [
-      'rgba(31, 157, 85, 0.35)',
-      'rgba(255, 122, 0, 0.32)',
-      'rgba(31, 157, 85, 0.28)',
-      'rgba(255, 122, 0, 0.26)'
+      "rgba(31, 157, 85, 0.35)",
+      "rgba(255, 122, 0, 0.32)",
+      "rgba(31, 157, 85, 0.28)",
+      "rgba(255, 122, 0, 0.26)"
     ];
 
     return Array.from({ length: count }, (_, i) => ({
@@ -52,7 +52,7 @@ const FloatingParticles = () => {
             duration: p.duration,
             repeat: Infinity,
             delay: p.delay,
-            ease: 'easeInOut'
+            ease: "easeInOut"
           }}
         />
       ))}

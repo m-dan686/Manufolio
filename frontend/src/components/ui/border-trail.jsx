@@ -1,31 +1,28 @@
-import React from 'react';
+import React from "react";
 
-export function BorderTrail({
-  className = '',
-  duration = 4,
-  color = 'var(--orange)',
-}) {
+/**
+ * Hover-activated animated border trail using CSS transforms.
+ * Stays paused at rest so zero GPU work runs when cards are not hovered.
+ */
+export function BorderTrail({ className = "", duration = 4, color = "var(--orange)" }) {
   return (
-    <div className={`absolute inset-0 pointer-events-none rounded-[inherit] overflow-hidden ${className}`}>
+    <div
+      className={`absolute inset-0 pointer-events-none rounded-[inherit] overflow-hidden opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity duration-200 ${className}`}
+      style={{
+        padding: "2px",
+        WebkitMask: "linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)",
+        WebkitMaskComposite: "xor",
+        maskComposite: "exclude",
+      }}
+      aria-hidden="true"
+    >
       <div
-        className="absolute inset-0"
+        className="border-trail-ring"
         style={{
-          margin: '-2px',
-          padding: '2px',
-          borderRadius: 'inherit',
-          background: `conic-gradient(from 0deg, transparent 50%, ${color} 80%, transparent 100%)`,
-          WebkitMask: 'linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)',
-          WebkitMaskComposite: 'xor',
-          maskComposite: 'exclude',
-          animation: `border-trail-spin ${duration}s linear infinite`,
+          "--trail-color": color,
+          "--trail-duration": `${duration}s`,
         }}
       />
-      <style>{`
-        @keyframes border-trail-spin {
-          from { transform: rotate(0deg); }
-          to { transform: rotate(360deg); }
-        }
-      `}</style>
     </div>
   );
 }

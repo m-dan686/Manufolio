@@ -1,6 +1,6 @@
 /* ============================================================
-   MANUFOLIO — AMBIENT BACKGROUND SYSTEM STYLES
-   High-visibility light theme contrast, crisp orbits, pointer-events none
+   MANUFOLIO — FULL ORIGINAL AMBIENT BACKGROUND SYSTEM STYLES
+   Soft radial-gradient glow orbs (compositor-fast, zero heavy blur repaints)
    ============================================================ */
 
 .manufolio-background {
@@ -17,7 +17,7 @@
   z-index: 1;
 }
 
-/* ── Ambient Blur Orbs (BOOSTED VISIBILITY IN LIGHT MODE) ── */
+/* ── Ambient Glow Orbs (radial-gradient visually matches blur(90px) at 60 FPS) ── */
 .ambient-orb {
   position: absolute;
   border-radius: 50%;
@@ -26,46 +26,42 @@
 }
 
 .ambient-orb-green {
-  width: 580px;
-  height: 580px;
-  top: 2%;
-  left: -6%;
-  background: rgba(31, 157, 85, 0.16);
-  filter: blur(75px);
+  width: 680px;
+  height: 680px;
+  top: 0%;
+  left: -8%;
+  background: radial-gradient(circle, rgba(31, 157, 85, 0.18) 0%, rgba(31, 157, 85, 0.06) 42%, transparent 72%);
 }
 
 .ambient-orb-orange {
-  width: 520px;
-  height: 520px;
-  top: 38%;
-  right: -6%;
-  background: rgba(255, 122, 0, 0.14);
-  filter: blur(75px);
+  width: 620px;
+  height: 620px;
+  top: 34%;
+  right: -8%;
+  background: radial-gradient(circle, rgba(255, 122, 0, 0.16) 0%, rgba(255, 122, 0, 0.05) 42%, transparent 72%);
 }
 
-/* ── Dark Mode Ambient Orbs ── */
 :root[data-theme="dark"] .ambient-orb-green,
 :root.dark .ambient-orb-green {
-  background: rgba(31, 157, 85, 0.12);
-  filter: blur(90px);
+  background: radial-gradient(circle, rgba(31, 157, 85, 0.15) 0%, rgba(31, 157, 85, 0.04) 45%, transparent 72%);
 }
 
 :root[data-theme="dark"] .ambient-orb-orange,
 :root.dark .ambient-orb-orange {
-  background: rgba(255, 122, 0, 0.10);
-  filter: blur(90px);
+  background: radial-gradient(circle, rgba(255, 122, 0, 0.13) 0%, rgba(255, 122, 0, 0.04) 45%, transparent 72%);
 }
 
-/* ── Structural Grid (HIGH VISIBILITY) ── */
+/* ── Structural Grid ── */
 .background-grid {
   position: absolute;
-  inset: 0;
+  inset: -80px;
   pointer-events: none;
   background-image:
     linear-gradient(rgba(31, 157, 85, 0.05) 1px, transparent 1px),
     linear-gradient(90deg, rgba(255, 122, 0, 0.05) 1px, transparent 1px);
   background-size: 80px 80px;
   opacity: 0.9;
+  will-change: transform;
 }
 
 :root[data-theme="dark"] .background-grid,
@@ -76,7 +72,7 @@
   opacity: 0.7;
 }
 
-/* ── Orbits (HIGH VISIBILITY IN BOTH THEMES) ── */
+/* ── Concentric Centered Orbits ── */
 .background-orbit {
   position: absolute;
   border-radius: 50%;
@@ -104,19 +100,17 @@
   border: 1.5px dashed rgba(160, 160, 160, 0.15);
 }
 
-/* ── Mobile Adjustments ── */
 @media (max-width: 768px) {
   .ambient-orb-green {
-    width: 340px;
-    height: 340px;
-    filter: blur(55px);
+    width: 380px;
+    height: 380px;
   }
   .ambient-orb-orange {
-    width: 300px;
-    height: 300px;
-    filter: blur(55px);
+    width: 340px;
+    height: 340px;
   }
   .background-grid {
+    inset: -50px;
     background-size: 50px 50px;
     opacity: 0.6;
   }

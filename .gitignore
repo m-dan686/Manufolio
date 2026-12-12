@@ -16,15 +16,6 @@ frontend/.env
 frontend/.env.*
 !frontend/.env.example
 
-# Backend
-backend/target/
-backend/.env
-backend/.env.*
-!backend/.env.example
-
-# Database Backups & Dumps
-*.sql
-
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

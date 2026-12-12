@@ -1,5 +1,5 @@
-import React from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
+import React from "react";
+import { motion, useReducedMotion } from "framer-motion";
 
 const BackgroundGrid = () => {
   const shouldReduceMotion = useReducedMotion();
@@ -13,12 +13,13 @@ const BackgroundGrid = () => {
       className="background-grid"
       aria-hidden="true"
       animate={{
-        backgroundPosition: ['0px 0px', '80px 40px', '0px 0px']
+        x: [0, 80, 0],
+        y: [0, 40, 0]
       }}
       transition={{
         duration: 32,
         repeat: Infinity,
-        ease: 'linear'
+        ease: "linear"
       }}
     />
   );

@@ -1,38 +1,36 @@
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import React, { createContext, useContext, useEffect, useState } from "react";
+import { getThemePreference, setThemePreference } from "../services/settingsService";
 
-const ThemeContext = createContext();
+const ThemeContext = createContext({
+  theme: "dark",
+  toggleTheme: () => {},
+  setTheme: () => {}
+});
 
 export const ThemeProvider = ({ children }) => {
-    // Default to dark mode as per requirements
-    const [theme, setTheme] = useState(() => {
-        const saved = localStorage.getItem('theme');
-        return saved || 'dark';
-    });
+  const [theme, setThemeState] = useState(() => getThemePreference());
 
-    useEffect(() => {
-        const root = window.document.documentElement;
+  useEffect(() => {
+    const root = window.document.documentElement;
+    root.classList.remove("light", "dark");
+    root.classList.add(theme);
+    root.setAttribute("data-theme", theme);
+    setThemePreference(theme);
+  }, [theme]);
 
-        // Remove both to prevent conflicts
-        root.classList.remove('light', 'dark');
-        // Add current theme class
-        root.classList.add(theme);
+  const toggleTheme = () => {
+    setThemeState((prev) => (prev === "dark" ? "light" : "dark"));
+  };
 
-        // Also set data-theme attribute for globals.css compatibility
-        root.setAttribute('data-theme', theme);
+  const setTheme = (nextTheme) => {
+    setThemeState(nextTheme === "light" ? "light" : "dark");
+  };
 
-        // Save to local storage
-        localStorage.setItem('theme', theme);
-    }, [theme]);
-
-    const toggleTheme = () => {
-        setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
-    };
-
-    return (
-        <ThemeContext.Provider value={{ theme, toggleTheme }}>
-            {children}
-        </ThemeContext.Provider>
-    );
+  return (
+    <ThemeContext.Provider value={{ theme, toggleTheme, setTheme }}>
+      {children}
+    </ThemeContext.Provider>
+  );
 };
 
 export const useTheme = () => useContext(ThemeContext);

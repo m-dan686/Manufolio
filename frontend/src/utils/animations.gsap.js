@@ -6,10 +6,6 @@ import {
   MotionPathPlugin
 } from "gsap/all";
 
-/* ============================================================
-   MANUFOLIO — GLOBAL GSAP PLUGIN REGISTRATION
-   ============================================================ */
-
 gsap.registerPlugin(
   ScrollTrigger,
   Draggable,

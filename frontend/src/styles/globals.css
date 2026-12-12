@@ -28,7 +28,7 @@ h1, h2, h3, .font-display {
 }
 
 code, pre, .font-mono, .tech-metadata, .section-number {
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
 
@@ -79,6 +79,7 @@ input:-webkit-autofill:active {
   position: fixed;
   top: 0;
   left: 0;
+  width: 100%;
   height: 3px;
   background: linear-gradient(90deg, var(--green), var(--orange));
   z-index: 9999;
@@ -93,86 +94,22 @@ input:-webkit-autofill:active {
   border: 1px solid var(--card-border);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-card);
-  transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
-  will-change: transform;
+  transition: transform 0.2s ease, border-color 0.2s ease;
 }
 
 .vault-card:hover,
 .motion-card:hover {
   border-color: var(--green);
-  box-shadow: var(--shadow-lift);
 }
 
-/* ── Fun Fact Cards ── */
-.fun-fact-card {
-  background: var(--card-bg);
-  border: 1px solid var(--card-border);
-  border-radius: var(--radius-lg);
-  transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
-  will-change: transform;
-}
-
-.fun-fact-card:hover,
-.fun-fact-card.active {
-  border-color: var(--orange);
-  box-shadow: var(--shadow-lift);
-}
-
-/* ── Logo ── */
-.ma-logo-wrapper {
-  position: relative;
-  border-radius: var(--radius-lg);
-  cursor: pointer;
-}
-
-/* ── Background Layers ── */
-.bg-layer {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 0;
-  overflow: hidden;
-}
-
-.bg-shape {
-  position: absolute;
-  border-radius: 50%;
-  opacity: 0.04;
-}
-
-.bg-shape-green {
-  background: var(--green);
-}
-
-.bg-shape-orange {
-  background: var(--orange);
-}
-
-.bg-grid {
-  position: absolute;
-  inset: 0;
-  background-image:
-    linear-gradient(var(--border-neutral) 1px, transparent 1px),
-    linear-gradient(90deg, var(--border-neutral) 1px, transparent 1px);
-  background-size: 60px 60px;
-  opacity: 0.3;
-}
-
-/* ── Parallax ── */
-.parallax {
-  position: absolute;
-  inset: 0;
-  transform-style: preserve-3d;
-}
-
-.parallax-layer {
-  pointer-events: none;
-}
-
-/* ── Achievement/Goal Cards ── */
-.achievement-card,
-.goal-card {
-  will-change: transform;
+/* ── Below-the-fold Rendering Optimization ── */
+#about,
+#projects,
+#downloads,
+#certifications,
+#contact {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 800px;
 }
 
 /* ── Focus ── */

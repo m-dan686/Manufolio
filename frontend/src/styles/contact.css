@@ -1,0 +1,100 @@
+/* ============================================================
+   CONTACT — SOLID PREMIUM DESIGN
+   Clean section layout with branded Green/Orange borders
+   ============================================================ */
+
+.contact-section {
+  padding: 5rem 1.5rem;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.contact-wrapper {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 2.5rem;
+  max-width: 1050px;
+  width: 100%;
+}
+
+@media (min-width: 768px) {
+  .contact-wrapper {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.contact-left {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.contact-left h2,
+.contact-left h3 {
+  color: var(--text-primary);
+}
+
+.info-card {
+  background: var(--card-bg);
+  border: 2px solid var(--green);
+  border-radius: var(--radius-lg);
+  padding: 1.75rem;
+  box-shadow: var(--shadow-card);
+  transition: border-color 0.35s ease, box-shadow 0.35s ease, transform 0.35s ease;
+}
+
+.info-card:hover {
+  border-color: var(--orange);
+  box-shadow: var(--shadow-lift);
+  transform: translateY(-2px);
+}
+
+.contact-right {
+  background: var(--card-bg);
+  border: 1.5px solid var(--card-border);
+  border-radius: var(--radius-lg);
+  padding: 2.25rem;
+  box-shadow: var(--shadow-card);
+  transition: border-color 0.35s ease;
+}
+
+.contact-right:hover {
+  border-color: var(--green);
+}
+
+.contact-right input,
+.contact-right textarea {
+  width: 100%;
+  font-size: 0.9rem;
+}
+
+.contact-right button[type="submit"] {
+  width: 100%;
+  padding: 0.85rem;
+  border-radius: var(--radius-md);
+  background: var(--green);
+  color: white;
+  font-weight: 700;
+  font-size: 0.95rem;
+  border: none;
+  cursor: pointer;
+  transition: background-color 0.25s ease, transform 0.2s ease;
+}
+
+.contact-right button[type="submit"]:hover {
+  background: var(--orange);
+  transform: translateY(-1px);
+}
+
+.contact-right button[type="submit"]:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.success {
+  text-align: center;
+  padding: 2rem 0;
+}

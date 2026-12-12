@@ -1,6 +1,6 @@
 /* ============================================================
-   MANUFOLIO — ANIMATIONS
-   Clean, solid, professional. NO NEON.
+   MANUFOLIO — FULL ORIGINAL ANIMATION STYLESHEET
+   All restored hero rings, ripple, float, shimmer, border-trail
    ============================================================ */
 
 /* ── Spin ── */
@@ -22,21 +22,30 @@
 }
 .animate-float { animation: float-y 6s ease-in-out infinite; }
 
-/* ── Fade Up ── */
+/* ── Fade / Scale ── */
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
 @keyframes fade-up {
   from { opacity: 0; transform: translateY(24px); }
   to { opacity: 1; transform: translateY(0); }
 }
-.animate-fade-up { animation: fade-up 0.7s cubic-bezier(0.25, 1, 0.5, 1) forwards; }
-
-/* ── Scale In ── */
 @keyframes scale-in {
   from { opacity: 0; transform: scale(0.95); }
   to { opacity: 1; transform: scale(1); }
 }
-.animate-scale-in { animation: scale-in 0.5s ease-out forwards; }
+@keyframes scale-up {
+  from { opacity: 0; transform: scale(0.96); }
+  to { opacity: 1; transform: scale(1); }
+}
 
-/* ── Shimmer / Skeleton ── */
+.animate-fadeIn { animation: fade-in 0.25s ease-out forwards; }
+.animate-fade-up { animation: fade-up 0.7s cubic-bezier(0.25, 1, 0.5, 1) forwards; }
+.animate-scale-in { animation: scale-in 0.5s ease-out forwards; }
+.animate-scaleUp { animation: scale-up 0.22s ease-out forwards; }
+
+/* ── Shimmer ── */
 @keyframes shimmer {
   0% { background-position: -200% 0; }
   100% { background-position: 200% 0; }
@@ -47,133 +56,56 @@
   animation: shimmer 2s linear infinite;
 }
 
-/* ── Ripple ── */
+/* ── Portrait Click Ripple ── */
 @keyframes ripple {
-  from { transform: scale(0.6); opacity: 0.6; }
-  to { transform: scale(1.6); opacity: 0; }
+  from { transform: scale(0.6); opacity: 0.65; }
+  to { transform: scale(1.65); opacity: 0; }
 }
 .animate-ripple {
-  background: radial-gradient(circle, rgba(var(--orange-rgb), 0.3), transparent 60%);
-  animation: ripple 0.8s ease-out;
+  background: radial-gradient(circle, rgba(var(--orange-rgb), 0.35), transparent 62%);
+  animation: ripple 0.8s ease-out forwards;
 }
 
-/* ── Smooth Transform Helper ── */
-.smooth-transform {
-  will-change: transform;
-  transition: transform 0.35s cubic-bezier(0.25, 1, 0.5, 1);
+/* ── Border Trail Spin ── */
+@keyframes border-trail-spin {
+  from { transform: translate(-50%, -50%) rotate(0deg); }
+  to { transform: translate(-50%, -50%) rotate(360deg); }
+}
+.border-trail-ring {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 200%;
+  height: 200%;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg 255deg,
+    var(--trail-color, rgba(31, 157, 85, 0.85)) 320deg,
+    rgba(255, 122, 0, 0.85) 355deg,
+    transparent 360deg
+  );
+  animation: border-trail-spin var(--trail-duration, 5s) linear infinite;
 }
 
-/* ── Hero Rings (SOLID, NO GLOW) ── */
+/* ── Hero Rings ── */
 .orbit-ring-orange {
-  border: 2px solid rgba(var(--orange-rgb), 0.25);
+  border: 2px solid rgba(var(--orange-rgb), 0.28);
 }
 .orbit-ring-green {
-  border: 2px solid rgba(var(--green-rgb), 0.25);
+  border: 2px solid rgba(var(--green-rgb), 0.28);
 }
 .orbit-ring-neutral {
   border: 1.5px dashed var(--border-neutral);
-}
-
-/* ── Certification Cards ── */
-.cert-card {
-  background: var(--card-bg);
-  border: 1px solid var(--card-border);
-  border-radius: var(--radius-lg);
-  transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
-}
-.cert-card:hover {
-  transform: translateY(-4px);
-  border-color: var(--orange);
-  box-shadow: var(--shadow-lift);
-}
-
-/* ── Project Card (SOLID, CLEAN) ── */
-.project-card {
-  background: var(--card-bg);
-  border: 1px solid var(--card-border);
-  border-radius: var(--radius-lg);
-  overflow: hidden;
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  min-height: 460px;
-  cursor: pointer;
-  transition: transform 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
-}
-.project-card:hover {
-  transform: translateY(-6px);
-  border-color: var(--orange);
-  box-shadow: var(--shadow-lift);
-}
-
-/* Project Image */
-.project-card:hover img {
-  transform: scale(1.05);
-}
-
-/* Project Info */
-.project-info {
-  flex: 1;
-  padding: 1.25rem 1.5rem;
-  display: flex;
-  flex-direction: column;
-  z-index: 1;
-}
-.project-info h3 {
-  font-size: 1.35rem;
-  color: var(--text-primary);
-  margin-bottom: 0.4rem;
-  font-weight: 700;
-}
-.project-info p {
-  color: var(--text-secondary);
-  font-size: 0.9rem;
-  margin-bottom: 0.75rem;
-  line-height: 1.5;
-}
-
-/* Tags */
-.project-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
-  margin-bottom: 1rem;
-}
-.tag {
-  padding: 0.25rem 0.7rem;
-  border-radius: var(--radius-full);
-  font-size: 0.75rem;
-  font-weight: 600;
-  background: rgba(var(--green-rgb), 0.08);
-  color: var(--green);
-  border: 1px solid rgba(var(--green-rgb), 0.15);
-}
-
-/* Footer */
-.project-footer {
-  padding: 0 1.5rem 1.25rem;
-  z-index: 1;
-  flex-shrink: 0;
-}
-.view-btn {
-  padding: 0.5rem 1.25rem;
-  border-radius: var(--radius-full);
-  background: transparent;
-  border: 2px solid var(--orange);
-  color: var(--orange);
-  font-weight: 700;
-  transition: all 0.25s ease;
-  text-transform: uppercase;
-  font-size: 0.8rem;
-  letter-spacing: 0.04em;
-}
-.view-btn:hover {
-  background: var(--orange);
-  color: #fff;
 }
 
 /* ── Slide Infinite ── */
 @keyframes slide-infinite {
   0% { transform: translateX(0); }
   100% { transform: translateX(-50%); }
+}
+
+.ma-logo-wrapper {
+  position: relative;
+  border-radius: var(--radius-lg);
+  cursor: pointer;
 }

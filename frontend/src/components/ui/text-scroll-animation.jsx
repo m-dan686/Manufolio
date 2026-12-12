@@ -4,55 +4,54 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 gsap.registerPlugin(ScrollTrigger);
 
-export function Skiper31({ text, className }) {
+export function Skiper31({ text = "", className = "", style }) {
   const containerRef = useRef(null);
+  const words = String(text).split(" ").filter(Boolean);
 
   useEffect(() => {
-    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const prefersReducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
     const el = containerRef.current;
-    if (!el) return;
+    if (!el || prefersReducedMotion) return undefined;
 
-    if (prefersReducedMotion) {
-      el.innerHTML = text;
-      return;
-    }
+    const ctx = gsap.context(() => {
+      const wordSpans = el.querySelectorAll(".scroll-word");
+      if (wordSpans.length === 0) return;
 
-    // Split text into individual words wrapped in spans
-    const words = text.split(" ");
-    el.innerHTML = words
-      .map(word => `<span class="scroll-word inline-block mr-1.5 transition-colors duration-300" style="opacity: 0.15; color: var(--text-primary)">${word}</span>`)
-      .join(" ");
+      gsap.set(wordSpans, { opacity: 0.2, color: "var(--text-primary)" });
 
-    const wordSpans = el.querySelectorAll(".scroll-word");
+      const tl = gsap.timeline({
+        scrollTrigger: {
+          trigger: el,
+          start: "top 85%",
+          end: "bottom 55%",
+          scrub: 1,
+        }
+      });
 
-    // Timeline to highlight words with brand colors as scroll moves
-    const tl = gsap.timeline({
-      scrollTrigger: {
-        trigger: el,
-        start: "top 85%",
-        end: "bottom 55%",
-        scrub: 1,
-      }
-    });
+      tl.to(wordSpans, {
+        opacity: 1,
+        color: "var(--orange)",
+        stagger: 0.05,
+      }).to(
+        wordSpans,
+        {
+          color: "var(--text-primary)",
+          stagger: 0.05,
+        },
+        0.2
+      );
+    }, containerRef);
 
-    tl.to(wordSpans, {
-      opacity: 1,
-      color: "var(--orange)",
-      stagger: 0.05,
-    }).to(wordSpans, {
-      color: "var(--text-primary)",
-      stagger: 0.05,
-    }, 0.2);
-
-    return () => {
-      if (tl.scrollTrigger) tl.scrollTrigger.kill();
-      tl.kill();
-    };
+    return () => ctx.revert();
   }, [text]);
 
   return (
-    <p ref={containerRef} className={className}>
-      {text}
+    <p ref={containerRef} className={className} style={style}>
+      {words.map((word, idx) => (
+        <span key={idx} className="scroll-word inline-block mr-1.5 transition-colors duration-300">
+          {word}
+        </span>
+      ))}
     </p>
   );
 }
