@@ -21,16 +21,21 @@ const technologySlugs = [
 const About = () => {
   const containerRef = useRef(null);
   const [selectedMedia, setSelectedMedia] = useState(null);
-  const { about, settings } = usePortfolio();
+  const { about, education, settings } = usePortfolio();
 
   const {
     careerObjective = "",
-    educationData = [],
+    educationData: fallbackEducation = [],
     skillCategories = [],
     achievementsData = [],
     leadershipData = [],
     participationsData = []
   } = about || {};
+
+  const publishedEducation =
+    Array.isArray(education) && education.length > 0
+      ? education.filter((e) => e.isPublished !== false)
+      : fallbackEducation;
 
   useEffect(() => {
     const prefersReducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
@@ -226,9 +231,9 @@ const About = () => {
             />
 
             <div className="space-y-8">
-              {educationData.map((edu, idx) => (
+              {publishedEducation.map((edu, idx) => (
                 <div
-                  key={edu.num || idx}
+                  key={edu.id || edu.num || idx}
                   className="timeline-item relative p-6 md:p-8 rounded-2xl shadow-md transition-all duration-300 hover:translate-x-2"
                   style={{ backgroundColor: "var(--card-bg)", border: "1.5px solid var(--card-border)" }}
                 >
@@ -242,7 +247,7 @@ const About = () => {
                       className="text-xs font-mono font-extrabold px-2.5 py-1 rounded"
                       style={{ backgroundColor: "rgba(var(--green-rgb), 0.12)", color: "var(--green)" }}
                     >
-                      {edu.period}
+                      {edu.academicYear || edu.period}
                     </span>
                     <span className="text-xs font-mono font-bold" style={{ color: "var(--orange)" }}>
                       INDEX / {edu.num || String(idx + 1).padStart(2, "0")}
@@ -250,7 +255,7 @@ const About = () => {
                   </div>
 
                   <h3 className="text-xl md:text-2xl font-extrabold mb-1" style={{ color: "var(--text-primary)" }}>
-                    {edu.degree}
+                    {edu.degree}{edu.department ? ` — ${edu.department}` : ""}
                   </h3>
 
                   <p className="text-sm font-semibold mb-3" style={{ color: "var(--text-secondary)" }}>
@@ -258,10 +263,14 @@ const About = () => {
                   </p>
 
                   <div className="flex flex-wrap items-center gap-4 text-xs font-mono font-bold pt-2 border-t" style={{ borderColor: "var(--border-neutral)" }}>
-                    <span className="px-3 py-1 rounded" style={{ backgroundColor: "var(--bg-secondary)", color: "var(--orange)" }}>
-                      {edu.metrics}
-                    </span>
-                    <span className="text-[var(--text-muted)]">• {edu.highlight}</span>
+                    {(edu.metrics || edu.cgpa) && (
+                      <span className="px-3 py-1 rounded" style={{ backgroundColor: "var(--bg-secondary)", color: "var(--orange)" }}>
+                        {edu.metrics || `CGPA: ${edu.cgpa}`}
+                      </span>
+                    )}
+                    {(edu.achievements || edu.highlight) && (
+                      <span className="text-[var(--text-muted)]">• {edu.achievements || edu.highlight}</span>
+                    )}
                   </div>
                 </div>
               ))}
@@ -423,9 +432,9 @@ const About = () => {
 
                 {lead.image ? (
                   <div className="grid md:grid-cols-12 gap-8 items-center">
-                    <div className="md:col-span-5">
+                    <div className="md:col-span-5 flex justify-center">
                       <div
-                        className="rounded-2xl overflow-hidden relative group/img cursor-pointer border shadow-md bg-black/40 aspect-[4/3]"
+                        className="inline-flex flex-col max-w-full rounded-2xl overflow-hidden relative group/img cursor-pointer border shadow-md"
                         onClick={() =>
                           setSelectedMedia({
                             title: lead.role,
@@ -434,25 +443,38 @@ const About = () => {
                             src: resolveAssetUrl(lead.image)
                           })
                         }
-                        style={{ borderColor: "var(--card-border)" }}
+                        style={{
+                          backgroundColor: "var(--bg-secondary)",
+                          borderColor: "var(--card-border)"
+                        }}
                       >
-                        <img
-                          src={resolveAssetUrl(lead.image)}
-                          alt={lead.role}
-                          loading="lazy"
-                          width={450}
-                          height={338}
-                          className="w-full h-full object-cover object-top transition-transform duration-700 group-hover/img:scale-105"
-                        />
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent flex flex-col justify-end p-4">
-                          <div className="flex justify-between items-center">
-                            <span className="text-[0.7rem] font-mono font-bold uppercase tracking-widest flex items-center gap-1 text-white">
-                              <FiMaximize2 /> Expand Image
-                            </span>
-                            <span className="text-[0.65rem] font-mono text-white bg-black/60 px-2 py-0.5 rounded backdrop-blur-sm">
-                              {lead.badge || "Role Image"}
-                            </span>
-                          </div>
+                        <div className="overflow-hidden">
+                          <img
+                            src={resolveAssetUrl(lead.image)}
+                            alt={lead.role}
+                            loading="lazy"
+                            className="block max-h-[420px] w-auto max-w-full object-contain transition-transform duration-500 group-hover/img:scale-[1.03]"
+                          />
+                        </div>
+                        <div
+                          className="px-4 py-2.5 border-t flex justify-between items-center"
+                          style={{
+                            borderColor: "var(--border-neutral)",
+                            backgroundColor: "var(--card-bg)"
+                          }}
+                        >
+                          <span className="text-[0.68rem] font-mono font-bold uppercase tracking-widest flex items-center gap-1.5 text-[var(--text-primary)] group-hover/img:text-[var(--orange)] transition-colors">
+                            <FiMaximize2 /> Expand Image
+                          </span>
+                          <span
+                            className="text-[0.65rem] font-mono px-2 py-0.5 rounded"
+                            style={{
+                              backgroundColor: "var(--bg-secondary)",
+                              color: "var(--text-secondary)"
+                            }}
+                          >
+                            {lead.badge || "Role Image"}
+                          </span>
                         </div>
                       </div>
                     </div>
@@ -564,7 +586,7 @@ const About = () => {
 
                 <div>
                   <div
-                    className="w-full aspect-video rounded-xl overflow-hidden mb-4 relative cursor-pointer border bg-black/40"
+                    className="w-full aspect-[4/3] rounded-xl overflow-hidden mb-4 relative cursor-pointer border bg-black/40 flex items-center justify-center"
                     onClick={() =>
                       setSelectedMedia({
                         title: event.event,
@@ -579,15 +601,8 @@ const About = () => {
                       src={resolveAssetUrl(event.certificate)}
                       alt={event.event}
                       loading="lazy"
-                      width={400}
-                      height={225}
-                      className="w-full h-full object-cover object-top transition-transform duration-700 group-hover:scale-105"
+                      className="w-full h-full object-contain transition-transform duration-500 group-hover:scale-[1.03]"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent flex flex-col justify-end p-2.5">
-                      <span className="text-[0.65rem] font-mono font-bold text-white uppercase tracking-wider flex items-center gap-1">
-                        <FiMaximize2 /> View Certificate
-                      </span>
-                    </div>
                   </div>
 
                   <div className="flex justify-between items-center mb-2">

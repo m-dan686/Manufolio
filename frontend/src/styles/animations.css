@@ -1,6 +1,6 @@
 /* ============================================================
-   MANUFOLIO — FULL ORIGINAL ANIMATION STYLESHEET
-   All restored hero rings, ripple, float, shimmer, border-trail
+   MANUFOLIO — CLEAN SOLID-COLOR ANIMATIONS
+   No neon glows, no rainbow borders, GPU transforms & opacity
    ============================================================ */
 
 /* ── Spin ── */
@@ -12,13 +12,13 @@
   from { transform: rotate(360deg); }
   to { transform: rotate(0deg); }
 }
-.animate-spin-slow { animation: spin-slow 20s linear infinite; }
-.animate-spin-reverse-slow { animation: spin-reverse-slow 25s linear infinite; }
+.animate-spin-slow { animation: spin-slow 24s linear infinite; }
+.animate-spin-reverse-slow { animation: spin-reverse-slow 28s linear infinite; }
 
 /* ── Float ── */
 @keyframes float-y {
   0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-10px); }
+  50% { transform: translateY(-8px); }
 }
 .animate-float { animation: float-y 6s ease-in-out infinite; }
 
@@ -28,11 +28,11 @@
   to { opacity: 1; }
 }
 @keyframes fade-up {
-  from { opacity: 0; transform: translateY(24px); }
+  from { opacity: 0; transform: translateY(20px); }
   to { opacity: 1; transform: translateY(0); }
 }
 @keyframes scale-in {
-  from { opacity: 0; transform: scale(0.95); }
+  from { opacity: 0; transform: scale(0.96); }
   to { opacity: 1; transform: scale(1); }
 }
 @keyframes scale-up {
@@ -41,32 +41,21 @@
 }
 
 .animate-fadeIn { animation: fade-in 0.25s ease-out forwards; }
-.animate-fade-up { animation: fade-up 0.7s cubic-bezier(0.25, 1, 0.5, 1) forwards; }
-.animate-scale-in { animation: scale-in 0.5s ease-out forwards; }
+.animate-fade-up { animation: fade-up 0.65s cubic-bezier(0.25, 1, 0.5, 1) forwards; }
+.animate-scale-in { animation: scale-in 0.45s ease-out forwards; }
 .animate-scaleUp { animation: scale-up 0.22s ease-out forwards; }
 
-/* ── Shimmer ── */
-@keyframes shimmer {
-  0% { background-position: -200% 0; }
-  100% { background-position: 200% 0; }
-}
-.animate-shimmer {
-  background: linear-gradient(90deg, rgba(255,255,255,0.03), rgba(255,255,255,0.08), rgba(255,255,255,0.03));
-  background-size: 200% 100%;
-  animation: shimmer 2s linear infinite;
-}
-
-/* ── Portrait Click Ripple ── */
+/* ── Restrained Ripple on Portrait Click ── */
 @keyframes ripple {
-  from { transform: scale(0.6); opacity: 0.65; }
-  to { transform: scale(1.65); opacity: 0; }
+  from { transform: scale(0.85); opacity: 0.45; }
+  to { transform: scale(1.25); opacity: 0; }
 }
 .animate-ripple {
-  background: radial-gradient(circle, rgba(var(--orange-rgb), 0.35), transparent 62%);
-  animation: ripple 0.8s ease-out forwards;
+  background: radial-gradient(circle, rgba(var(--orange-rgb), 0.22), transparent 65%);
+  animation: ripple 0.7s ease-out forwards;
 }
 
-/* ── Border Trail Spin ── */
+/* ── Single-Color Clean Hover Border Sweep (No Rainbow/Neon) ── */
 @keyframes border-trail-spin {
   from { transform: translate(-50%, -50%) rotate(0deg); }
   to { transform: translate(-50%, -50%) rotate(360deg); }
@@ -79,23 +68,50 @@
   height: 200%;
   background: conic-gradient(
     from 0deg,
-    transparent 0deg 255deg,
-    var(--trail-color, rgba(31, 157, 85, 0.85)) 320deg,
-    rgba(255, 122, 0, 0.85) 355deg,
+    transparent 0deg 280deg,
+    var(--trail-color, var(--orange)) 340deg,
     transparent 360deg
   );
-  animation: border-trail-spin var(--trail-duration, 5s) linear infinite;
+  animation: border-trail-spin var(--trail-duration, 6s) linear infinite;
+  animation-play-state: paused;
 }
 
-/* ── Hero Rings ── */
+.group:hover .border-trail-ring,
+.group:focus-within .border-trail-ring {
+  animation-play-state: running;
+}
+
+/* ── Role Cursor Blink ── */
+@keyframes caret-blink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+.role-caret {
+  display: inline-block;
+  width: 2px;
+  height: 1.15em;
+  background-color: var(--green);
+  margin-left: 4px;
+  vertical-align: -0.15em;
+  animation: caret-blink 0.9s steps(1) infinite;
+}
+
+/* ── Hero Rings (SOLID, RESTRAINED) ── */
 .orbit-ring-orange {
-  border: 2px solid rgba(var(--orange-rgb), 0.28);
+  border: 1.5px solid rgba(var(--orange-rgb), 0.35);
 }
 .orbit-ring-green {
-  border: 2px solid rgba(var(--green-rgb), 0.28);
+  border: 1.5px solid rgba(var(--green-rgb), 0.35);
 }
 .orbit-ring-neutral {
-  border: 1.5px dashed var(--border-neutral);
+  border: 1px dashed var(--border-neutral);
+}
+
+/* ── Hero Single-Line Typography Helper ── */
+.hero-name {
+  font-size: clamp(2.15rem, 4.2vw, 4.25rem);
+  line-height: 1.08;
+  letter-spacing: -0.03em;
 }
 
 /* ── Slide Infinite ── */
@@ -108,4 +124,19 @@
   position: relative;
   border-radius: var(--radius-lg);
   cursor: pointer;
+}
+
+.is-paused,
+.is-paused * {
+  animation-play-state: paused !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-spin-slow,
+  .animate-spin-reverse-slow,
+  .animate-float,
+  .border-trail-ring,
+  .role-caret {
+    animation: none !important;
+  }
 }

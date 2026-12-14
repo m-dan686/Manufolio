@@ -10,9 +10,10 @@ const navLinks = [
   { name: "HOME", id: "#home", num: "01" },
   { name: "ABOUT", id: "#about", num: "02" },
   { name: "PROJECTS", id: "#projects", num: "03" },
-  { name: "DOWNLOADS", id: "#downloads", num: "04" },
-  { name: "CERTIFICATIONS", id: "#certifications", num: "05" },
-  { name: "CONTACT", id: "#contact", num: "06" }
+  { name: "GALLERY", id: "#gallery", num: "04" },
+  { name: "DOWNLOADS", id: "#downloads", num: "05" },
+  { name: "CERTIFICATIONS", id: "#certifications", num: "06" },
+  { name: "CONTACT", id: "#contact", num: "07" }
 ];
 
 const Navbar = () => {
@@ -32,8 +33,8 @@ const Navbar = () => {
       ctx = gsap.context(() => {
         gsap.fromTo(
           entranceRef.current,
-          { y: -80, opacity: 0 },
-          { y: 0, opacity: 1, duration: 0.8, ease: "power3.out", clearProps: "transform,opacity" }
+          { y: -40, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.6, ease: "power3.out", clearProps: "transform,opacity" }
         );
       }, entranceRef);
     }
@@ -88,14 +89,14 @@ const Navbar = () => {
       gsap.fromTo(
         mobileMenuRef.current,
         { xPercent: 100 },
-        { xPercent: 0, duration: 0.45, ease: "power3.out" }
+        { xPercent: 0, duration: 0.4, ease: "power3.out" }
       );
       gsap.from(mobileLinksRef.current.filter(Boolean), {
-        x: 30,
+        x: 24,
         opacity: 0,
-        stagger: 0.06,
-        duration: 0.35,
-        delay: 0.15,
+        stagger: 0.05,
+        duration: 0.3,
+        delay: 0.1,
         ease: "power2.out",
       });
     }, mobileMenuRef);
@@ -117,31 +118,30 @@ const Navbar = () => {
         }`}
         style={{
           backgroundColor: "var(--card-bg)",
-          opacity: 0.98,
-          borderBottom: "1.5px solid rgba(31, 157, 85, 0.25)"
+          borderBottom: "1px solid var(--border-neutral)"
         }}
       >
-        <div ref={entranceRef} className="container mx-auto px-6 py-3 flex justify-between items-center relative">
+        <div
+          ref={entranceRef}
+          className="container mx-auto px-6 py-3 flex lg:grid lg:grid-cols-[1fr_auto_1fr] justify-between items-center gap-4 relative"
+        >
+          {/* Left: Logo + Brand Name Only */}
           <button
             type="button"
             onClick={() => handleNavClick("#home")}
-            className="flex items-center gap-2.5 bg-transparent border-none cursor-pointer group"
+            className="justify-self-start flex items-center gap-2.5 bg-transparent border-none cursor-pointer group p-0"
           >
             <ManufolioLogo />
-            <div className="flex flex-col text-left">
-              <span
-                className="font-extrabold text-base tracking-tight transition-colors duration-200 group-hover:text-[var(--orange)]"
-                style={{ color: "var(--text-primary)" }}
-              >
-                {settings.brandName || "Manufolio"}
-              </span>
-              <span className="hidden sm:block text-[0.6rem] font-mono text-[var(--green)] tracking-widest uppercase">
-                {settings.brandTagline || "SIGNAL WORKSHOP"}
-              </span>
-            </div>
+            <span
+              className="font-extrabold text-base sm:text-lg tracking-tight whitespace-nowrap transition-colors duration-200 group-hover:text-[var(--orange)]"
+              style={{ color: "var(--text-primary)" }}
+            >
+              {settings.brandName || "Manufolio"}
+            </span>
           </button>
 
-          <div className="hidden lg:flex items-center gap-7">
+          {/* Center: Desktop Navigation Items */}
+          <div className="hidden lg:flex items-center justify-center gap-7 justify-self-center">
             {navLinks.map((link) => {
               const isActive = activeSection === link.id;
               return (
@@ -149,7 +149,7 @@ const Navbar = () => {
                   type="button"
                   key={link.name}
                   onClick={() => handleNavClick(link.id)}
-                  className="group relative py-1 px-0.5 bg-transparent border-none cursor-pointer flex items-center gap-1.5 transition-all duration-200 hover:-translate-y-0.5"
+                  className="group relative py-1.5 px-0.5 bg-transparent border-none cursor-pointer flex items-center gap-1.5 transition-transform duration-200 hover:-translate-y-0.5"
                 >
                   <span
                     className="text-[0.65rem] font-mono font-bold transition-colors duration-200"
@@ -158,7 +158,7 @@ const Navbar = () => {
                     {link.num}
                   </span>
                   <span
-                    className="text-xs font-mono font-bold tracking-wider transition-colors duration-200"
+                    className="text-xs font-mono font-bold tracking-wider whitespace-nowrap transition-colors duration-200"
                     style={{ color: isActive ? "var(--green)" : "var(--text-primary)" }}
                   >
                     {link.name}
@@ -169,16 +169,13 @@ const Navbar = () => {
                       isActive ? "w-full bg-[var(--orange)]" : "w-0 bg-[var(--green)] group-hover:w-full"
                     }`}
                   />
-
-                  {isActive && (
-                    <span className="w-1.5 h-1.5 rounded-full bg-[var(--orange)] shadow-sm animate-pulse ml-0.5" />
-                  )}
                 </button>
               );
             })}
           </div>
 
-          <div className="flex items-center gap-4">
+          {/* Right: Theme Toggle + Mobile Menu Trigger */}
+          <div className="justify-self-end flex items-center gap-3.5">
             <ThemeToggle />
             <button
               type="button"
@@ -190,11 +187,6 @@ const Navbar = () => {
               {isOpen ? <FiX /> : <FiMenu />}
             </button>
           </div>
-
-          <div
-            className="absolute bottom-0 left-1/4 right-1/4 h-[1px]"
-            style={{ background: "linear-gradient(90deg, transparent, var(--orange), transparent)", opacity: 0.4 }}
-          />
         </div>
       </nav>
 

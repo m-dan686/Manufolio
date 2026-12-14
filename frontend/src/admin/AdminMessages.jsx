@@ -15,16 +15,17 @@ import {
   FiRotateCcw
 } from "react-icons/fi";
 import {
-  getMessages,
-  markAsRead,
-  markAsUnread,
-  markAllAsRead,
-  deleteMessage
-} from "../services/messageService";
+  getCmsMessages,
+  markCmsMessageRead,
+  markAllCmsMessagesRead,
+  deleteCmsMessage
+} from "../services/cms/messageService";
+import { isSupabaseConfigured } from "../services/cms/cmsClient";
 import ConfirmDialog from "../components/modals/ConfirmDialog";
 import { formatDateTime } from "../utils/formatting";
 
 const AdminMessages = () => {
+  const cloudMode = isSupabaseConfigured();
   const [messages, setMessages] = useState([]);
   const [totalPages, setTotalPages] = useState(0);
   const [totalElements, setTotalElements] = useState(0);
@@ -38,20 +39,28 @@ const AdminMessages = () => {
   const [search, setSearch] = useState("");
   const [sort, setSort] = useState("sentAt,desc");
   const [filter, setFilter] = useState("all");
+  const [dateFrom, setDateFrom] = useState("");
 
   const loadMessages = useCallback(async () => {
     setLoading(true);
     try {
-      const data = await getMessages({ page, size, sort, search, filter });
+      const data = await getCmsMessages({
+        page,
+        size,
+        sort,
+        search,
+        filter,
+        dateFrom
+      });
       setMessages(data.content || []);
-      setTotalPages(data.totalPages || 0);
+      setTotalPages(data.totalPages || 1);
       setTotalElements(data.totalElements || 0);
     } catch (e) {
       console.error("Failed to load messages:", e);
     } finally {
       setLoading(false);
     }
-  }, [page, size, sort, search, filter]);
+  }, [page, size, sort, search, filter, dateFrom]);
 
   useEffect(() => {
     loadMessages();
@@ -64,25 +73,25 @@ const AdminMessages = () => {
   };
 
   const handleMarkRead = async (id) => {
-    const updated = await markAsRead(id);
+    const updated = await markCmsMessageRead(id, true);
     setMessages((prev) => prev.map((m) => (m.id === id ? updated : m)));
     if (selectedMessage?.id === id) setSelectedMessage(updated);
   };
 
   const handleMarkUnread = async (id) => {
-    const updated = await markAsUnread(id);
+    const updated = await markCmsMessageRead(id, false);
     setMessages((prev) => prev.map((m) => (m.id === id ? updated : m)));
     if (selectedMessage?.id === id) setSelectedMessage(updated);
   };
 
   const handleMarkAll = async () => {
-    await markAllAsRead();
+    await markAllCmsMessagesRead();
     await loadMessages();
   };
 
   const confirmDelete = async () => {
     if (!deleteTarget) return;
-    await deleteMessage(deleteTarget.id);
+    await deleteCmsMessage(deleteTarget.id);
     if (selectedMessage?.id === deleteTarget.id) {
       setSelectedMessage(null);
     }
@@ -102,80 +111,79 @@ const AdminMessages = () => {
       <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <span className="text-xs font-mono uppercase tracking-widest text-[var(--orange)]">
-            IndexedDB Inbox
+            {cloudMode ? "Supabase Contact Archive" : "IndexedDB Inbox"}
           </span>
           <h1 className="text-3xl font-extrabold mt-1">
-            Contact <span className="text-[var(--green)]">Messages</span>
+            Contact <span className="text-[var(--green)]">Messages</span> ({totalElements})
           </h1>
-          <p className="text-xs font-mono text-[var(--text-muted)] mt-1">
-            {totalElements} message{totalElements !== 1 ? "s" : ""} stored in this browser
+          <p className="text-sm text-[var(--text-secondary)] mt-1">
+            View visitor inquiries saved from your portfolio contact form. Email notifications continue reaching your Gmail inbox directly via EmailJS.
           </p>
         </div>
 
         <button
           type="button"
           onClick={handleMarkAll}
-          className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-mono font-bold border-2 rounded-xl cursor-pointer transition-colors"
-          style={{
-            backgroundColor: "var(--orange-soft)",
-            borderColor: "var(--orange)",
-            color: "var(--orange)"
-          }}
+          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-mono font-bold text-white bg-[var(--green)] border-none cursor-pointer"
         >
-          <FiCheckSquare /> Mark All Read
+          <FiCheckSquare /> Mark All as Read
         </button>
       </header>
 
-      {/* Filter Tabs + Search + Sort */}
-      <div className="flex flex-col lg:flex-row gap-4 justify-between items-stretch lg:items-center">
-        <div className="flex gap-2">
-          {[
-            { id: "all", label: "All" },
-            { id: "unread", label: "Unread" },
-            { id: "read", label: "Read" }
-          ].map((tabItem) => (
+      {/* Filters Toolbar */}
+      <div
+        className="p-4 rounded-2xl border flex flex-col lg:flex-row gap-3 items-stretch lg:items-center justify-between"
+        style={{ backgroundColor: "var(--card-bg)", borderColor: "var(--card-border)" }}
+      >
+        <form onSubmit={handleSearch} className="relative flex-1 max-w-md flex gap-2">
+          <div className="relative flex-1">
+            <FiSearch className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)]" />
+            <input
+              type="text"
+              value={searchInput}
+              onChange={(e) => setSearchInput(e.target.value)}
+              placeholder="Search sender, email, subject..."
+              className="w-full pl-10 pr-4 py-2 text-xs font-mono"
+            />
+          </div>
+          <button
+            type="submit"
+            className="px-4 py-2 rounded-xl text-xs font-mono font-bold text-[#0B0D0C] border-none cursor-pointer"
+            style={{ backgroundColor: "var(--orange-solid)" }}
+          >
+            Search
+          </button>
+        </form>
+
+        <div className="flex flex-wrap gap-2 items-center">
+          {["all", "unread", "read"].map((f) => (
             <button
-              key={tabItem.id}
+              key={f}
               type="button"
               onClick={() => {
-                setFilter(tabItem.id);
+                setFilter(f);
                 setPage(0);
               }}
-              className="px-4 py-2 rounded-xl text-xs font-mono font-bold cursor-pointer transition-all"
-              style={{
-                backgroundColor: filter === tabItem.id ? "var(--green)" : "var(--card-bg)",
-                color: filter === tabItem.id ? "#ffffff" : "var(--text-secondary)",
-                border: `1.5px solid ${filter === tabItem.id ? "var(--green)" : "var(--card-border)"}`
-              }}
+              className={`px-3 py-1.5 rounded-lg text-xs font-mono font-bold uppercase border cursor-pointer ${
+                filter === f
+                  ? "bg-[var(--green)] text-white border-[var(--green)]"
+                  : "bg-transparent text-[var(--text-secondary)] border-[var(--border-neutral)]"
+              }`}
             >
-              {tabItem.label}
+              {f}
             </button>
           ))}
-        </div>
 
-        <div className="flex flex-col sm:flex-row gap-3">
-          <form onSubmit={handleSearch} className="flex gap-2">
-            <input
-              value={searchInput}
-              onChange={(e) => {
-                setSearchInput(e.target.value);
-                if (!e.target.value.trim()) {
-                  setSearch("");
-                  setPage(0);
-                }
-              }}
-              placeholder="Search name, email, or text..."
-              aria-label="Search contact messages"
-              className="px-4 py-2 text-sm font-mono w-full sm:w-64"
-            />
-            <button
-              type="submit"
-              aria-label="Search messages"
-              className="px-4 py-2 rounded-xl bg-[var(--orange)] text-white border-none cursor-pointer flex items-center justify-center"
-            >
-              <FiSearch />
-            </button>
-          </form>
+          <input
+            type="date"
+            value={dateFrom}
+            onChange={(e) => {
+              setDateFrom(e.target.value);
+              setPage(0);
+            }}
+            className="text-xs font-mono px-2.5 py-1.5"
+            aria-label="Filter messages from date"
+          />
 
           <select
             value={sort}
@@ -183,229 +191,237 @@ const AdminMessages = () => {
               setSort(e.target.value);
               setPage(0);
             }}
+            className="text-xs font-mono px-2.5 py-1.5"
             aria-label="Sort messages"
-            className="px-4 py-2 text-xs font-mono font-bold cursor-pointer"
           >
             <option value="sentAt,desc">Newest First</option>
             <option value="sentAt,asc">Oldest First</option>
             <option value="name,asc">Name A–Z</option>
-            <option value="name,desc">Name Z–A</option>
           </select>
         </div>
       </div>
 
-      {/* Messages List */}
-      {loading ? (
-        <div className="p-12 rounded-2xl border text-center font-mono text-sm text-[var(--text-muted)]" style={{ borderColor: "var(--card-border)" }}>
-          Loading messages...
-        </div>
-      ) : messages.length === 0 ? (
-        <div
-          className="p-12 rounded-2xl border text-center font-mono text-sm text-[var(--text-muted)]"
-          style={{ backgroundColor: "var(--card-bg)", borderColor: "var(--card-border)" }}
-        >
-          No messages match the current filter.
-        </div>
-      ) : (
-        <div className="space-y-3">
-          {messages.map((msg) => (
-            <div
-              key={msg.id}
-              onClick={() => handleOpenMessage(msg)}
-              className="p-4 rounded-2xl border flex gap-4 items-start transition-colors cursor-pointer group"
-              style={{
-                backgroundColor: msg.isRead ? "var(--card-bg)" : "var(--green-soft)",
-                borderColor: msg.isRead ? "var(--card-border)" : "rgba(var(--green-rgb), 0.4)"
-              }}
-            >
-              <div
-                className={`mt-1.5 w-2.5 h-2.5 rounded-full flex-shrink-0 ${
-                  msg.isRead ? "bg-gray-500/40" : "bg-[var(--green)]"
-                }`}
-              />
-
-              <div className="flex-1 min-w-0">
-                <div className="flex flex-wrap gap-2 items-center mb-1">
-                  <span className="font-bold text-sm group-hover:text-[var(--green)] transition-colors">
-                    {msg.name}
-                  </span>
-                  <span className="text-xs text-[var(--text-muted)] font-mono">{msg.email}</span>
-                  {msg.subject && (
-                    <span className="text-[0.65rem] px-2 py-0.5 rounded font-mono bg-[var(--orange-soft)] text-[var(--orange)]">
-                      {msg.subject}
-                    </span>
-                  )}
-                  {!msg.isRead && (
-                    <span className="text-[0.65rem] px-2 py-0.5 bg-[var(--green)] text-white rounded-full font-mono uppercase">
-                      Unread
-                    </span>
-                  )}
-                </div>
-                <p className="text-sm text-[var(--text-secondary)] truncate">{msg.message}</p>
-                <span className="text-[0.65rem] text-[var(--orange)] uppercase font-mono mt-1 block">
-                  {formatDateTime(msg.createdAt)}
-                </span>
-              </div>
-
-              <div className="flex gap-1.5 flex-shrink-0" onClick={(e) => e.stopPropagation()}>
-                <button
-                  type="button"
-                  onClick={() => handleOpenMessage(msg)}
-                  title="View message details"
-                  aria-label="View message details"
-                  className="p-2 rounded-lg hover:bg-white/10 text-[var(--text-secondary)] bg-transparent border-none cursor-pointer"
-                >
-                  <FiEye />
-                </button>
-                {!msg.isRead ? (
-                  <button
-                    type="button"
-                    onClick={() => handleMarkRead(msg.id)}
-                    title="Mark as read"
-                    aria-label="Mark as read"
-                    className="p-2 rounded-lg hover:bg-green/10 text-[var(--green)] bg-transparent border-none cursor-pointer"
+      {/* Table */}
+      <div
+        className="rounded-2xl border overflow-hidden"
+        style={{ backgroundColor: "var(--card-bg)", borderColor: "var(--card-border)" }}
+      >
+        <div className="overflow-x-auto">
+          <table className="w-full text-left border-collapse">
+            <thead>
+              <tr
+                className="border-b text-xs font-mono uppercase text-[var(--text-muted)]"
+                style={{ borderColor: "var(--border-neutral)", backgroundColor: "var(--bg-secondary)" }}
+              >
+                <th className="py-3 px-4">Sender</th>
+                <th className="py-3 px-4">Subject &amp; Preview</th>
+                <th className="py-3 px-4">Received</th>
+                <th className="py-3 px-4 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y" style={{ borderColor: "var(--border-neutral)" }}>
+              {loading ? (
+                <tr>
+                  <td colSpan={4} className="py-10 text-center text-xs font-mono text-[var(--text-muted)]">
+                    Loading messages...
+                  </td>
+                </tr>
+              ) : messages.length === 0 ? (
+                <tr>
+                  <td colSpan={4} className="py-10 text-center text-xs font-mono text-[var(--text-muted)]">
+                    No messages match your current filters.
+                  </td>
+                </tr>
+              ) : (
+                messages.map((msg) => (
+                  <tr
+                    key={msg.id}
+                    className={`hover:bg-white/5 transition-colors cursor-pointer ${
+                      !msg.isRead ? "bg-[rgba(var(--green-rgb),0.04)]" : ""
+                    }`}
+                    onClick={() => handleOpenMessage(msg)}
                   >
-                    <FiCheck />
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => handleMarkUnread(msg.id)}
-                    title="Mark as unread"
-                    aria-label="Mark as unread"
-                    className="p-2 rounded-lg hover:bg-orange/10 text-[var(--orange)] bg-transparent border-none cursor-pointer"
-                  >
-                    <FiRotateCcw />
-                  </button>
-                )}
-                <button
-                  type="button"
-                  onClick={() => setDeleteTarget(msg)}
-                  title="Delete message"
-                  aria-label="Delete message"
-                  className="p-2 rounded-lg hover:bg-red-500/10 text-red-400 bg-transparent border-none cursor-pointer"
-                >
-                  <FiTrash2 />
-                </button>
-              </div>
+                    <td className="py-3 px-4">
+                      <div className="flex items-center gap-2.5">
+                        <span
+                          className={`w-2 h-2 rounded-full flex-shrink-0 ${
+                            msg.isRead ? "bg-transparent border border-[var(--text-muted)]" : "bg-[var(--green)]"
+                          }`}
+                        />
+                        <div className="min-w-0">
+                          <div className="font-bold text-sm truncate">{msg.name}</div>
+                          <div className="text-xs font-mono text-[var(--text-muted)] truncate">{msg.email}</div>
+                        </div>
+                      </div>
+                    </td>
+                    <td className="py-3 px-4 max-w-xs">
+                      <div className="text-sm font-medium truncate">{msg.subject}</div>
+                      <div className="text-xs text-[var(--text-secondary)] truncate">{msg.message}</div>
+                    </td>
+                    <td className="py-3 px-4 text-xs font-mono text-[var(--text-muted)] whitespace-nowrap">
+                      {formatDateTime(msg.createdAt)}
+                    </td>
+                    <td className="py-3 px-4 text-right" onClick={(e) => e.stopPropagation()}>
+                      <div className="inline-flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => handleOpenMessage(msg)}
+                          className="p-2 rounded-lg border border-[var(--border-neutral)] text-[var(--text-secondary)] hover:text-[var(--green)] bg-transparent cursor-pointer"
+                          title="View Details"
+                        >
+                          <FiEye />
+                        </button>
+                        {!msg.isRead ? (
+                          <button
+                            type="button"
+                            onClick={() => handleMarkRead(msg.id)}
+                            className="p-2 rounded-lg border border-[var(--border-neutral)] text-[var(--green)] bg-transparent cursor-pointer"
+                            title="Mark as Read"
+                          >
+                            <FiCheck />
+                          </button>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => handleMarkUnread(msg.id)}
+                            className="p-2 rounded-lg border border-[var(--border-neutral)] text-[var(--orange)] bg-transparent cursor-pointer"
+                            title="Mark as Unread"
+                          >
+                            <FiRotateCcw />
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => setDeleteTarget(msg)}
+                          className="p-2 rounded-lg border border-[var(--border-neutral)] text-red-400 hover:bg-red-500/10 bg-transparent cursor-pointer"
+                          title="Delete"
+                        >
+                          <FiTrash2 />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
+
+        {totalPages > 1 && (
+          <div className="p-4 border-t flex items-center justify-between text-xs font-mono" style={{ borderColor: "var(--border-neutral)" }}>
+            <span className="text-[var(--text-muted)]">
+              Page {page + 1} of {totalPages}
+            </span>
+            <div className="flex gap-2">
+              <button
+                type="button"
+                disabled={page === 0}
+                onClick={() => setPage((p) => p - 1)}
+                className="p-2 rounded-lg border border-[var(--border-neutral)] bg-transparent text-[var(--text-primary)] cursor-pointer disabled:opacity-40"
+              >
+                <FiChevronLeft />
+              </button>
+              <button
+                type="button"
+                disabled={page + 1 >= totalPages}
+                onClick={() => setPage((p) => p + 1)}
+                className="p-2 rounded-lg border border-[var(--border-neutral)] bg-transparent text-[var(--text-primary)] cursor-pointer disabled:opacity-40"
+              >
+                <FiChevronRight />
+              </button>
             </div>
-          ))}
-        </div>
-      )}
+          </div>
+        )}
+      </div>
 
-      {/* Pagination */}
-      {totalPages > 1 && (
-        <div className="flex items-center justify-center gap-4 pt-2">
-          <button
-            type="button"
-            onClick={() => setPage((p) => Math.max(0, p - 1))}
-            disabled={page === 0}
-            className="p-2 rounded-xl border disabled:opacity-30 cursor-pointer bg-transparent"
-            style={{ borderColor: "var(--border-neutral)", color: "var(--text-primary)" }}
-            aria-label="Previous page"
-          >
-            <FiChevronLeft />
-          </button>
-          <span className="text-xs font-mono text-[var(--text-secondary)]">
-            Page {page + 1} of {totalPages}
-          </span>
-          <button
-            type="button"
-            onClick={() => setPage((p) => Math.min(totalPages - 1, p + 1))}
-            disabled={page >= totalPages - 1}
-            className="p-2 rounded-xl border disabled:opacity-30 cursor-pointer bg-transparent"
-            style={{ borderColor: "var(--border-neutral)", color: "var(--text-primary)" }}
-            aria-label="Next page"
-          >
-            <FiChevronRight />
-          </button>
-        </div>
-      )}
-
-      {/* Message Detail Modal */}
+      {/* Full Message Details Modal */}
       {selectedMessage && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm"
+          className="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4"
           onClick={() => setSelectedMessage(null)}
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Message from ${selectedMessage.name}`}
         >
           <div
-            className="w-full max-w-2xl rounded-2xl border shadow-2xl overflow-hidden"
-            style={{ backgroundColor: "var(--card-bg)", borderColor: "var(--card-border)" }}
+            className="w-full max-w-xl rounded-3xl border-2 border-[var(--border-neutral)] p-6 space-y-5 shadow-2xl max-h-[90vh] overflow-y-auto"
+            style={{ backgroundColor: "var(--card-bg)" }}
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="p-6 border-b flex justify-between items-center" style={{ borderColor: "var(--border-neutral)" }}>
-              <div>
-                <h3 className="text-lg font-bold">{selectedMessage.subject || "Contact Submission"}</h3>
-                <p className="text-xs font-mono text-[var(--text-muted)]">
-                  ID #{selectedMessage.id} • Delivery: {selectedMessage.deliveryStatus || "LOCAL_SAVED"}
+            <div className="flex items-start justify-between gap-4 border-b pb-4" style={{ borderColor: "var(--border-neutral)" }}>
+              <div className="space-y-1">
+                <span className="px-2 py-0.5 rounded text-[0.62rem] font-mono bg-[var(--bg-secondary)] border border-[var(--border-neutral)] text-[var(--text-secondary)]">
+                  PORTFOLIO FORM
+                </span>
+                <h3 className="text-xl font-bold pt-1">{selectedMessage.subject || "Inquiry"}</h3>
+                <p className="text-xs font-mono text-[var(--text-muted)] flex items-center gap-1.5">
+                  <FiClock /> {formatDateTime(selectedMessage.createdAt)}
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setSelectedMessage(null)}
-                className="p-2 rounded-xl bg-transparent border-none text-[var(--text-secondary)] cursor-pointer"
-                aria-label="Close message detail"
+                className="p-2 rounded-full bg-transparent border border-[var(--border-neutral)] text-[var(--text-primary)] cursor-pointer"
+                aria-label="Close message details"
               >
-                <FiX className="text-xl" />
+                <FiX />
               </button>
             </div>
 
-            <div className="p-6 space-y-5 max-h-[70vh] overflow-y-auto">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="p-3.5 rounded-xl border" style={{ backgroundColor: "var(--bg-secondary)", borderColor: "var(--border-neutral)" }}>
-                  <div className="flex items-center gap-2 text-xs text-[var(--text-muted)] font-mono uppercase">
-                    <FiUser /> Sender
-                  </div>
-                  <p className="font-bold text-sm mt-1">{selectedMessage.name}</p>
-                </div>
-                <div className="p-3.5 rounded-xl border" style={{ backgroundColor: "var(--bg-secondary)", borderColor: "var(--border-neutral)" }}>
-                  <div className="flex items-center gap-2 text-xs text-[var(--text-muted)] font-mono uppercase">
-                    <FiClock /> Received
-                  </div>
-                  <p className="font-mono text-xs text-[var(--orange)] mt-1">{formatDateTime(selectedMessage.createdAt)}</p>
-                </div>
-                <div className="p-3.5 rounded-xl border" style={{ backgroundColor: "var(--bg-secondary)", borderColor: "var(--border-neutral)" }}>
-                  <div className="flex items-center gap-2 text-xs text-[var(--text-muted)] font-mono uppercase">
-                    <FiMail /> Email
-                  </div>
-                  <a href={`mailto:${selectedMessage.email}`} className="font-mono text-xs text-[var(--green)] hover:underline break-all mt-1 block">
-                    {selectedMessage.email}
-                  </a>
-                </div>
-                <div className="p-3.5 rounded-xl border" style={{ backgroundColor: "var(--bg-secondary)", borderColor: "var(--border-neutral)" }}>
-                  <div className="flex items-center gap-2 text-xs text-[var(--text-muted)] font-mono uppercase">
-                    <FiPhone /> Phone
-                  </div>
-                  <p className="font-mono text-xs mt-1">{selectedMessage.phone || "Not provided"}</p>
-                </div>
+            <div className="grid sm:grid-cols-2 gap-3 text-xs font-mono">
+              <div className="p-3 rounded-xl border" style={{ borderColor: "var(--border-neutral)" }}>
+                <span className="text-[var(--text-muted)] block mb-1">FROM</span>
+                <span className="font-bold flex items-center gap-1.5">
+                  <FiUser className="text-[var(--green)]" /> {selectedMessage.name}
+                </span>
               </div>
-
-              <div>
-                <span className="text-xs font-mono uppercase text-[var(--text-muted)] block mb-2">Message</span>
-                <div
-                  className="whitespace-pre-wrap break-words p-4 rounded-xl border font-mono text-sm leading-relaxed"
-                  style={{ backgroundColor: "var(--bg-secondary)", borderColor: "var(--border-neutral)" }}
-                >
-                  {selectedMessage.message}
-                </div>
+              <div className="p-3 rounded-xl border" style={{ borderColor: "var(--border-neutral)" }}>
+                <span className="text-[var(--text-muted)] block mb-1">EMAIL</span>
+                <a href={`mailto:${selectedMessage.email}`} className="font-bold text-[var(--orange)] flex items-center gap-1.5 break-all">
+                  <FiMail /> {selectedMessage.email}
+                </a>
               </div>
+              {selectedMessage.phone && (
+                <div className="p-3 rounded-xl border" style={{ borderColor: "var(--border-neutral)" }}>
+                  <span className="text-[var(--text-muted)] block mb-1">PHONE</span>
+                  <span className="font-bold flex items-center gap-1.5">
+                    <FiPhone className="text-[var(--green)]" /> {selectedMessage.phone}
+                  </span>
+                </div>
+              )}
             </div>
 
-            <div className="p-5 border-t flex justify-between items-center" style={{ borderColor: "var(--border-neutral)" }}>
+            <div
+              className="p-4 rounded-2xl border text-sm leading-relaxed whitespace-pre-wrap"
+              style={{ backgroundColor: "var(--bg-secondary)", borderColor: "var(--border-neutral)" }}
+            >
+              {selectedMessage.message}
+            </div>
+
+            <div className="flex justify-end gap-2 pt-2">
+              {!selectedMessage.isRead ? (
+                <button
+                  type="button"
+                  onClick={() => handleMarkRead(selectedMessage.id)}
+                  className="px-4 py-2 rounded-xl bg-[var(--green)] text-white text-xs font-mono font-bold border-none cursor-pointer"
+                >
+                  Mark as Read
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => handleMarkUnread(selectedMessage.id)}
+                  className="px-4 py-2 rounded-xl border border-[var(--orange)] text-[var(--orange)] bg-transparent text-xs font-mono font-bold cursor-pointer"
+                >
+                  Mark Unread
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => setDeleteTarget(selectedMessage)}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-mono font-bold text-red-400 bg-red-500/10 border border-red-500/30 cursor-pointer"
+                className="px-4 py-2 rounded-xl border border-red-500/40 text-red-400 bg-transparent text-xs font-mono font-bold cursor-pointer"
               >
-                <FiTrash2 /> Delete
-              </button>
-              <button
-                type="button"
-                onClick={() => setSelectedMessage(null)}
-                className="px-4 py-2 rounded-xl text-xs font-mono font-bold border bg-transparent cursor-pointer"
-                style={{ borderColor: "var(--border-neutral)", color: "var(--text-primary)" }}
-              >
-                Close
+                Delete
               </button>
             </div>
           </div>
@@ -413,10 +429,11 @@ const AdminMessages = () => {
       )}
 
       <ConfirmDialog
-        isOpen={Boolean(deleteTarget)}
-        title="Delete Contact Message"
-        message={`Permanently delete the message from "${deleteTarget?.name || ""}"?`}
+        open={Boolean(deleteTarget)}
+        title="Delete Message?"
+        message={`Delete inquiry from "${deleteTarget?.name}" (${deleteTarget?.email})?`}
         confirmLabel="Delete Message"
+        danger
         onConfirm={confirmDelete}
         onCancel={() => setDeleteTarget(null)}
       />

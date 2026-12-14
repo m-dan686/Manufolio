@@ -178,7 +178,7 @@ export default function Contact() {
                 border: "1px solid rgba(var(--green-rgb), 0.2)"
               }}
             >
-              06 / CONTACT
+              07 / CONTACT
             </span>
             <span className="text-xs font-mono text-[var(--text-muted)]">COMMUNICATION TERMINAL</span>
           </div>

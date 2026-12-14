@@ -1,58 +1,59 @@
 /* ============================================================
    MANUFOLIO — AUTHORITATIVE DESIGN TOKENS
-   Strict Green + Orange Palette with WCAG AA Contrast
+   Clean Solid Palette (Orange #F28C28 & Green #15965C, No Neon)
    ============================================================ */
 
 :root {
-  /* ── Authoritative Brand Accent Colors ── */
-  --green: #22B060;
-  --green-solid: #157F42;
-  --orange: #FF8A1F;
-  --orange-solid: #C24E00;
+  /* ── Brand Accent Colors ── */
+  --green: #15965C;
+  --green-solid: #15965C;
+  --orange: #F28C28;
+  --orange-solid: #F28C28;
 
-  --green-rgb: 31, 157, 85;
-  --orange-rgb: 255, 122, 0;
+  --green-rgb: 21, 150, 92;
+  --orange-rgb: 242, 140, 40;
 
-  --green-soft: rgba(31, 157, 85, 0.10);
-  --green-medium: rgba(31, 157, 85, 0.18);
-  --orange-soft: rgba(255, 122, 0, 0.10);
-  --orange-medium: rgba(255, 122, 0, 0.18);
+  --green-soft: rgba(21, 150, 92, 0.12);
+  --green-medium: rgba(21, 150, 92, 0.20);
+  --orange-soft: rgba(242, 140, 40, 0.12);
+  --orange-medium: rgba(242, 140, 40, 0.20);
 
-  /* ── High-Contrast Neutrals ── */
+  /* ── Surface & Text Neutrals ── */
   --bg-light: #FAFAF7;
-  --bg-dark: #0B0C10;
+  --bg-dark: #0B0D0C;
 
   --surface-light: #FFFFFF;
-  --surface-dark: #111318;
+  --surface-dark: #121513;
+  --card-dark: #171B18;
 
   --text-light: #101411;
-  --text-dark: #F5F5F2;
+  --text-dark: #F4F5F2;
 
   --muted-light: #4A554F;
-  --muted-dark: #B4BCB7;
+  --muted-dark: #A9B1AA;
 
-  --border-light: rgba(16, 20, 17, 0.14);
-  --border-dark: rgba(255, 255, 255, 0.14);
+  --border-light: #D5DDD7;
+  --border-dark: #303832;
 
-  --shadow-light: 0 10px 28px rgba(0, 0, 0, 0.08);
-  --shadow-dark: 0 10px 28px rgba(0, 0, 0, 0.30);
+  --shadow-light: 0 8px 20px rgba(0, 0, 0, 0.06);
+  --shadow-dark: 0 8px 20px rgba(0, 0, 0, 0.28);
 
-  /* ── Active Semantic Mappings (Default Dark mode preference) ── */
+  /* ── Default Dark Mode Mappings ── */
   --bg-primary: var(--bg-dark);
   --bg-secondary: var(--surface-dark);
-  --card-bg: var(--surface-dark);
+  --card-bg: var(--card-dark);
 
   --text-primary: var(--text-dark);
   --text-secondary: var(--muted-dark);
-  --text-muted: #94A3B8;
+  --text-muted: #7E8981;
 
   --card-border: var(--border-dark);
   --border-neutral: var(--border-dark);
 
   --shadow-soft: var(--shadow-dark);
   --shadow-medium: var(--shadow-dark);
-  --shadow-card: 0 4px 16px rgba(0, 0, 0, 0.22);
-  --shadow-lift: 0 12px 28px rgba(0, 0, 0, 0.38);
+  --shadow-card: 0 2px 10px rgba(0, 0, 0, 0.20);
+  --shadow-lift: 0 8px 20px rgba(0, 0, 0, 0.30);
 
   /* ── Input ── */
   --input-bg: transparent;
@@ -68,53 +69,67 @@
 
   /* ── Logo ── */
   --logo-bg: var(--bg-dark);
-  --logo-border: rgba(31, 157, 85, 0.25);
+  --logo-border: rgba(21, 150, 92, 0.45);
   --logo-text: var(--green);
-  --logo-glow: rgba(31, 157, 85, 0.35);
+  --logo-glow: transparent;
 }
 
 /* ── Light Mode Override ── */
 :root[data-theme="light"],
 :root.light {
   --green: #147D41;
-  --orange: #BD4D00;
+  --green-solid: #147D41;
+  --orange: #C8640A;
+  --orange-solid: #C8640A;
+
+  --green-soft: rgba(20, 125, 65, 0.10);
+  --green-medium: rgba(20, 125, 65, 0.18);
+  --orange-soft: rgba(200, 100, 10, 0.10);
+  --orange-medium: rgba(200, 100, 10, 0.18);
 
   --bg-primary: var(--bg-light);
-  --bg-secondary: var(--surface-light);
+  --bg-secondary: #F1F4F1;
   --card-bg: var(--surface-light);
 
   --text-primary: var(--text-light);
   --text-secondary: var(--muted-light);
-  --text-muted: #525E58;
+  --text-muted: #5A665F;
 
   --card-border: var(--border-light);
   --border-neutral: var(--border-light);
 
   --shadow-soft: var(--shadow-light);
   --shadow-medium: var(--shadow-light);
-  --shadow-card: 0 4px 14px rgba(0, 0, 0, 0.06);
-  --shadow-lift: 0 10px 24px rgba(0, 0, 0, 0.11);
+  --shadow-card: 0 2px 10px rgba(0, 0, 0, 0.05);
+  --shadow-lift: 0 8px 18px rgba(0, 0, 0, 0.10);
 
   --input-border: var(--border-light);
 
-  --logo-bg: var(--bg-light);
-  --logo-border: rgba(20, 125, 65, 0.28);
+  --logo-bg: var(--surface-light);
+  --logo-border: rgba(20, 125, 65, 0.40);
 }
 
 /* ── Dark Mode Explicit ── */
 :root[data-theme="dark"],
 :root.dark {
-  --green: #22B060;
-  --orange: #FF8A1F;
+  --green: #15965C;
+  --green-solid: #15965C;
+  --orange: #F28C28;
+  --orange-solid: #F28C28;
 
   --bg-primary: var(--bg-dark);
   --bg-secondary: var(--surface-dark);
-  --card-bg: var(--surface-dark);
+  --card-bg: var(--card-dark);
 
   --text-primary: var(--text-dark);
   --text-secondary: var(--muted-dark);
-  --text-muted: #94A3B8;
+  --text-muted: #7E8981;
 
   --card-border: var(--border-dark);
   --border-neutral: var(--border-dark);
+
+  --input-border: var(--border-dark);
+
+  --logo-bg: var(--bg-dark);
+  --logo-border: rgba(21, 150, 92, 0.45);
 }

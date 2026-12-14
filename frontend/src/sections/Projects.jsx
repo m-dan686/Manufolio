@@ -1,15 +1,32 @@
-import React, { Suspense, lazy, useState } from "react";
+import React, { Suspense, lazy, useMemo, useState } from "react";
 import { usePortfolio } from "../context/PortfolioContext";
 import ProjectCard from "../components/ProjectCard";
 import TextReveal from "../components/animations/TextReveal";
 
 const ProjectDetailModal = lazy(() => import("../components/modals/ProjectDetailModal"));
 const PPTViewer = lazy(() => import("../components/PPTViewer"));
+const CertificateModal = lazy(() => import("../components/modals/CertificateModal"));
 
 export default function Projects() {
-  const { projects } = usePortfolio();
+  const { projects, presentations, externalLinks } = usePortfolio();
   const [selectedProject, setSelectedProject] = useState(null);
   const [presentationProject, setPresentationProject] = useState(null);
+  const [pdfDeckPreview, setPdfDeckPreview] = useState(null);
+
+  const visibleProjects = useMemo(
+    () => (projects || []).filter((p) => p.isPublished !== false),
+    [projects]
+  );
+
+  const visiblePresentations = useMemo(
+    () => (presentations || []).filter((pr) => pr.isPublished !== false),
+    [presentations]
+  );
+
+  const visibleLinks = useMemo(
+    () => (externalLinks || []).filter((l) => l.isPublished !== false),
+    [externalLinks]
+  );
 
   return (
     <section id="projects" className="py-20 relative z-[1]">
@@ -22,7 +39,7 @@ export default function Projects() {
                 style={{
                   backgroundColor: "var(--green-soft)",
                   color: "var(--green)",
-                  border: "1px solid rgba(var(--green-rgb), 0.2)"
+                  border: "1px solid rgba(var(--green-rgb), 0.25)"
                 }}
               >
                 03 / PROJECTS
@@ -36,20 +53,20 @@ export default function Projects() {
           </div>
 
           <span className="text-xs font-mono font-bold flex-shrink-0" style={{ color: "var(--orange)" }}>
-            {String(projects.length).padStart(2, "0")} PROJECTS
+            {String(visibleProjects.length).padStart(2, "0")} PROJECTS
           </span>
         </div>
 
-        {projects.length === 0 ? (
+        {visibleProjects.length === 0 ? (
           <div
             className="p-12 rounded-2xl border text-center text-sm font-mono"
             style={{ backgroundColor: "var(--card-bg)", borderColor: "var(--card-border)", color: "var(--text-muted)" }}
           >
-            No projects currently stored. Add projects from the Admin Console.
+            No published projects currently stored. Publish projects from the Admin CMS.
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {projects.map((project, index) => (
+            {visibleProjects.map((project, index) => (
               <ProjectCard
                 key={project.id}
                 project={project}
@@ -65,16 +82,39 @@ export default function Projects() {
         {selectedProject && (
           <ProjectDetailModal
             project={selectedProject}
+            linkedPresentation={visiblePresentations.find(
+              (pr) =>
+                String(pr.id) === String(selectedProject.relatedPptId) ||
+                String(pr.relatedProjectId) === String(selectedProject.id)
+            )}
+            relatedLinks={visibleLinks.filter(
+              (l) => String(l.relatedProjectId) === String(selectedProject.id)
+            )}
             onClose={() => setSelectedProject(null)}
-            onOpenPresentation={(proj) => {
+            onOpenPresentation={(proj, cmsDeck) => {
               setSelectedProject(null);
-              setPresentationProject(proj);
+              if (cmsDeck) {
+                setPdfDeckPreview(cmsDeck);
+              } else {
+                setPresentationProject(proj);
+              }
             }}
           />
         )}
 
         {presentationProject && (
           <PPTViewer project={presentationProject} onClose={() => setPresentationProject(null)} />
+        )}
+
+        {pdfDeckPreview && (
+          <CertificateModal
+            isOpen={Boolean(pdfDeckPreview)}
+            onClose={() => setPdfDeckPreview(null)}
+            pdf={pdfDeckPreview.fileUrl}
+            fileId={pdfDeckPreview.fileId}
+            title={pdfDeckPreview.title}
+            issuer={pdfDeckPreview.fileName}
+          />
         )}
       </Suspense>
     </section>

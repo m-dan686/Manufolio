@@ -3,6 +3,7 @@ import { Routes, Route, useLocation, Navigate } from "react-router-dom";
 import Home from "./sections/Home";
 import About from "./sections/About";
 import Projects from "./sections/Projects";
+import Gallery from "./sections/Gallery";
 import Downloads from "./sections/Downloads";
 import Certifications from "./sections/Certifications";
 import Contact from "./sections/Contact";
@@ -12,7 +13,12 @@ const AdminLayout = lazy(() => import("./admin/AdminLayout"));
 const AdminDashboard = lazy(() => import("./admin/AdminDashboard"));
 const AdminMessages = lazy(() => import("./admin/AdminMessages"));
 const AdminProjects = lazy(() => import("./admin/AdminProjects"));
+const GalleryManager = lazy(() => import("./admin/GalleryManager"));
 const AdminCertificates = lazy(() => import("./admin/AdminCertificates"));
+const ResumeManager = lazy(() => import("./admin/ResumeManager"));
+const EducationManager = lazy(() => import("./admin/EducationManager"));
+const PresentationsManager = lazy(() => import("./admin/PresentationsManager"));
+const LinksManager = lazy(() => import("./admin/LinksManager"));
 const AdminContent = lazy(() => import("./admin/AdminContent"));
 const AdminSettings = lazy(() => import("./admin/AdminSettings"));
 
@@ -22,6 +28,7 @@ const SinglePagePortfolio = () => {
       <Home />
       <About />
       <Projects />
+      <Gallery />
       <Downloads />
       <Certifications />
       <Contact />
@@ -47,9 +54,14 @@ const AppRoutes = () => {
         <Route path="/admin" element={<AdminLogin />} />
         <Route path="/admin/*" element={<AdminLayout />}>
           <Route path="dashboard" element={<AdminDashboard />} />
-          <Route path="messages" element={<AdminMessages />} />
-          <Route path="projects" element={<AdminProjects />} />
           <Route path="certificates" element={<AdminCertificates />} />
+          <Route path="resume" element={<ResumeManager />} />
+          <Route path="education" element={<EducationManager />} />
+          <Route path="projects" element={<AdminProjects />} />
+          <Route path="gallery" element={<GalleryManager />} />
+          <Route path="presentations" element={<PresentationsManager />} />
+          <Route path="links" element={<LinksManager />} />
+          <Route path="messages" element={<AdminMessages />} />
           <Route path="content" element={<AdminContent />} />
           <Route path="settings" element={<AdminSettings />} />
           <Route path="*" element={<Navigate to="/admin/dashboard" replace />} />

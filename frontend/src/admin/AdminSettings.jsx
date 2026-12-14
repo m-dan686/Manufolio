@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useCallback } from "react";
-import { FiSave, FiDownload, FiUpload, FiRefreshCw, FiDatabase, FiTrash2 } from "react-icons/fi";
+import { FiSave, FiDownload, FiUpload, FiRefreshCw, FiDatabase, FiTrash2, FiCloud } from "react-icons/fi";
 import { usePortfolio } from "../context/PortfolioContext";
 import { useTheme } from "../context/ThemeContext";
 import { savePortfolioSettings } from "../services/settingsService";
@@ -10,16 +10,40 @@ import {
   resetToDefaultSeed
 } from "../services/backupService";
 import { getAllStoredFiles, deleteStoredFile } from "../services/fileService";
+import { getProviderStatus, verifySupabaseConnection } from "../services/cms/cmsClient";
 import ConfirmDialog from "../components/modals/ConfirmDialog";
+import MigrationPanel from "./MigrationPanel";
 import { formatBytes, formatDateTime } from "../utils/formatting";
 
 const AdminSettings = () => {
   const { settings, refreshPortfolioData } = usePortfolio();
   const { theme, setTheme } = useTheme();
+  const providerStatus = getProviderStatus();
 
   const [form, setForm] = useState(settings);
   const [storageInfo, setStorageInfo] = useState(null);
   const [uploadedFiles, setUploadedFiles] = useState([]);
+  const [supabaseCheck, setSupabaseCheck] = useState(null);
+  const [checkingSupabase, setCheckingSupabase] = useState(false);
+
+  const handleVerifySupabase = async () => {
+    setErrorMessage("");
+    setStatusMessage("");
+    setCheckingSupabase(true);
+    try {
+      const result = await verifySupabaseConnection();
+      setSupabaseCheck(result);
+    } catch {
+      setSupabaseCheck({
+        ok: false,
+        status: "connection_failure",
+        label: "Connection failure.",
+        message: "Unable to verify Supabase connection."
+      });
+    } finally {
+      setCheckingSupabase(false);
+    }
+  };
   const [statusMessage, setStatusMessage] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
   const [pendingRestore, setPendingRestore] = useState(null);
@@ -150,6 +174,60 @@ const AdminSettings = () => {
         </div>
       )}
 
+      {/* Cloud CMS Provider Status */}
+      <MigrationPanel onMigrationComplete={refreshPortfolioData} />
+
+      <div
+        className="rounded-2xl border p-6 space-y-3"
+        style={{ backgroundColor: "var(--card-bg)", borderColor: "var(--card-border)" }}
+      >
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="text-lg font-bold flex items-center gap-2">
+            <FiCloud className="text-[var(--green)]" /> Shared CMS Provider
+          </h2>
+          <span
+            className="px-2.5 py-0.5 rounded text-[0.65rem] font-mono font-bold uppercase"
+            style={{
+              backgroundColor:
+                supabaseCheck && !supabaseCheck.ok
+                  ? "rgba(239, 68, 68, 0.14)"
+                  : providerStatus.supabaseConfigured
+                  ? "var(--green-soft)"
+                  : "var(--orange-soft)",
+              color:
+                supabaseCheck && !supabaseCheck.ok
+                  ? "#f87171"
+                  : providerStatus.supabaseConfigured
+                  ? "var(--green)"
+                  : "var(--orange)"
+            }}
+          >
+            {supabaseCheck ? supabaseCheck.label : providerStatus.supabaseLabel}
+          </span>
+        </div>
+        <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
+          {supabaseCheck
+            ? supabaseCheck.message
+            : providerStatus.supabaseConfigured
+            ? "Supabase credentials detected. Run connection verification to confirm database connectivity while preserving IndexedDB fallback."
+            : `${providerStatus.supabaseMessage} Set VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY in frontend/.env.local to enable shared cloud CMS.`}
+        </p>
+        <div className="pt-1 flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            disabled={checkingSupabase}
+            onClick={handleVerifySupabase}
+            className="px-4 py-2 rounded-xl text-xs font-mono font-bold text-[#0B0D0C] border-none cursor-pointer disabled:opacity-50"
+            style={{ backgroundColor: "var(--green)" }}
+          >
+            {checkingSupabase ? "Checking..." : "Verify Supabase Connection"}
+          </button>
+          <span className="text-[0.68rem] font-mono text-[var(--text-muted)]">
+            Storage fallback: IndexedDB active
+          </span>
+        </div>
+      </div>
+
       {/* Portfolio Identity & Contact Settings */}
       <form
         onSubmit={handleSaveSettings}
@@ -264,6 +342,8 @@ const AdminSettings = () => {
       </form>
 
       {/* Storage Overview & Backup / Restore */}
+      <MigrationPanel onMigrationComplete={refreshPortfolioData} />
+
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div
           className="rounded-2xl border p-6 space-y-4"

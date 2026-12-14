@@ -20,42 +20,28 @@ export default function ManufolioLogo() {
         tl.fromTo(
           ".ma-rect",
           { strokeDasharray: 400, strokeDashoffset: 400 },
-          { strokeDashoffset: 0, duration: 1.2, ease: "power2.out" }
-        )
-          .fromTo(
-            ".ma-text",
-            { opacity: 0, y: 10 },
-            { opacity: 1, y: 0, duration: 0.6 },
-            "-=0.5"
-          );
-
-        gsap.to(el, {
-          scale: 1.03,
-          duration: 1.5,
-          repeat: -1,
-          yoyo: true,
-          ease: "power1.inOut"
-        });
-
-        ScrollTrigger.create({
-          start: "top -12",
-          onEnter: () => gsap.to(el, { scale: 1.05, duration: 0.35 }),
-          onLeaveBack: () => gsap.to(el, { scale: 1, duration: 0.35 })
-        });
+          { strokeDashoffset: 0, duration: 1.0, ease: "power2.out" }
+        ).fromTo(
+          ".ma-text",
+          { opacity: 0, y: 8 },
+          { opacity: 1, y: 0, duration: 0.5 },
+          "-=0.45"
+        );
       }
     }, logoRef);
 
     const move = (e) => {
+      if (prefersReducedMotion) return;
       const r = el.getBoundingClientRect();
-      const x = (e.clientX - r.left - r.width / 2) / 8;
-      const y = (e.clientY - r.top - r.height / 2) / 8;
+      const x = (e.clientX - r.left - r.width / 2) / 10;
+      const y = (e.clientY - r.top - r.height / 2) / 10;
 
       gsap.to(el, {
         x,
         y,
         rotateX: -y,
         rotateY: x,
-        duration: 0.4,
+        duration: 0.35,
         ease: "power2.out"
       });
     };
@@ -66,7 +52,7 @@ export default function ManufolioLogo() {
         y: 0,
         rotateX: 0,
         rotateY: 0,
-        duration: 0.6,
+        duration: 0.5,
         ease: "power3.out"
       });
     };
@@ -82,7 +68,7 @@ export default function ManufolioLogo() {
   }, []);
 
   return (
-    <div ref={logoRef} className="ma-logo-wrapper w-10 h-10">
+    <div ref={logoRef} className="ma-logo-wrapper w-10 h-10 flex-shrink-0">
       <svg viewBox="0 0 100 100" className="w-full h-full" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
         <rect
           className="ma-rect"

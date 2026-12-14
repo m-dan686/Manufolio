@@ -45,8 +45,33 @@ export function validateContactForm(formData = {}) {
   return errors;
 }
 
+export function validateHttpUrl(value, { allowEmpty = true } = {}) {
+  const raw = String(value || "").trim();
+  if (!raw) return allowEmpty;
+  try {
+    const parsed = new URL(raw);
+    return parsed.protocol === "https:" || parsed.protocol === "http:";
+  } catch {
+    return false;
+  }
+}
+
+export function validateGithubUrl(value, { allowEmpty = true } = {}) {
+  const raw = String(value || "").trim();
+  if (!raw) return allowEmpty;
+  try {
+    const parsed = new URL(raw);
+    return (
+      (parsed.protocol === "https:" || parsed.protocol === "http:") &&
+      (parsed.hostname === "github.com" || parsed.hostname.endsWith(".github.com"))
+    );
+  } catch {
+    return false;
+  }
+}
+
 /**
- * Validates a project record before saving to IndexedDB.
+ * Validates a project record before saving.
  * @param {object} project
  * @returns {Record<string, string>}
  */
@@ -58,11 +83,17 @@ export function validateProject(project = {}) {
   if (!String(project.description || "").trim()) {
     errors.description = "Project description is required.";
   }
+  if (project.githubUrl && !validateGithubUrl(project.githubUrl, { allowEmpty: true })) {
+    errors.githubUrl = "Enter a valid GitHub repository URL (https://github.com/...).";
+  }
+  if (project.liveUrl && !validateHttpUrl(project.liveUrl, { allowEmpty: true })) {
+    errors.liveUrl = "Enter a valid Live Demo URL (http:// or https://).";
+  }
   return errors;
 }
 
 /**
- * Validates a certificate record before saving to IndexedDB.
+ * Validates a certificate record before saving.
  * @param {object} cert
  * @returns {Record<string, string>}
  */
@@ -71,8 +102,32 @@ export function validateCertificate(cert = {}) {
   if (!String(cert.title || "").trim()) {
     errors.title = "Certificate title is required.";
   }
-  if (!String(cert.image || "").trim() && !String(cert.pdf || "").trim()) {
+  const hasAsset = Boolean(
+    String(cert.fileUrl || "").trim() ||
+    String(cert.image || "").trim() ||
+    String(cert.pdf || "").trim() ||
+    String(cert.imageFileId || "").trim() ||
+    String(cert.pdfFileId || "").trim()
+  );
+  if (!hasAsset) {
     errors.file = "Provide a certificate image or PDF.";
+  }
+  if (cert.credentialUrl && !validateHttpUrl(cert.credentialUrl, { allowEmpty: true })) {
+    errors.credentialUrl = "Credential URL must start with http:// or https://.";
+  }
+  return errors;
+}
+
+/**
+ * Validates an external link record before saving.
+ */
+export function validateExternalLink(link = {}) {
+  const errors = {};
+  if (!String(link.title || "").trim()) {
+    errors.title = "Link title is required.";
+  }
+  if (!validateHttpUrl(link.url, { allowEmpty: false })) {
+    errors.url = "Enter a valid http:// or https:// URL.";
   }
   return errors;
 }

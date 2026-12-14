@@ -1,5 +1,11 @@
 import "@testing-library/jest-dom";
 import "fake-indexeddb/auto";
+import { vi } from "vitest";
+
+// Keep offline unit/UI test suites deterministic even when frontend/.env.local configures live Supabase.
+vi.stubEnv("VITE_SUPABASE_URL", "");
+vi.stubEnv("VITE_SUPABASE_PUBLISHABLE_KEY", "");
+vi.stubEnv("VITE_SUPABASE_ANON_KEY", "");
 
 // Mock matchMedia for jsdom
 if (typeof window !== "undefined" && !window.matchMedia) {

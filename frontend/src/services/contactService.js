@@ -1,6 +1,6 @@
 import { validateContactForm } from "../utils/validation";
 import { sendContactEmail, isEmailJSConfigured } from "./emailService";
-import { createMessage } from "./messageService";
+import { createContactRecord } from "./cms/messageService";
 
 const DUPLICATE_WINDOW_MS = 8000;
 let lastSubmissionSignature = "";
@@ -57,12 +57,12 @@ export async function submitContact(formData) {
   let storageError = null;
 
   try {
-    savedMessage = await createMessage({
+    savedMessage = await createContactRecord({
       ...payload,
       deliveryStatus: emailResult.status
     });
   } catch (err) {
-    console.error("[CONTACT] Failed to save message in IndexedDB:", err);
+    console.error("[CONTACT] Failed to save message record:", err);
     storageError = err;
   }
 

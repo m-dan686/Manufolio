@@ -118,7 +118,7 @@ function ProjectCard({ project, index = 0, onOpen }) {
           </h3>
 
           <p className="text-xs leading-relaxed mb-4 line-clamp-3" style={{ color: "var(--text-secondary)" }}>
-            {project.description}
+            {project.shortDescription || project.description}
           </p>
 
           <div className="flex flex-wrap gap-1.5">

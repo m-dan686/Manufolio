@@ -185,8 +185,26 @@ export async function removeDownloadResource(id) {
   await deleteRecord(STORE_NAMES.DOWNLOADS, id);
 }
 
+import { getSupabaseClient, isSupabaseConfigured } from "./cms/cmsClient";
+
 /* ── ABOUT CONTENT ────────────────────────────────────────────────────────── */
 export async function getAboutContent() {
+  if (isSupabaseConfigured()) {
+    try {
+      const supabase = getSupabaseClient();
+      const { data, error } = await supabase
+        .from("portfolio_settings")
+        .select("value")
+        .eq("key", SETTINGS_KEYS.ABOUT)
+        .maybeSingle();
+      if (!error && data?.value) {
+        return data.value;
+      }
+    } catch (err) {
+      console.warn("[CONTENT] Supabase About fetch failed, using IndexedDB fallback:", err.message);
+    }
+  }
+
   try {
     await ensureDatabaseSeeded();
     const entry = await getRecordByKey(STORE_NAMES.SETTINGS, SETTINGS_KEYS.ABOUT);
@@ -198,11 +216,22 @@ export async function getAboutContent() {
 }
 
 export async function saveAboutContent(nextAbout) {
-  await ensureDatabaseSeeded();
   const merged = {
     ...fallbackAbout,
     ...nextAbout
   };
+
+  if (isSupabaseConfigured()) {
+    const supabase = getSupabaseClient();
+    const { error } = await supabase.from("portfolio_settings").upsert({
+      key: SETTINGS_KEYS.ABOUT,
+      value: merged
+    });
+    if (error) throw new Error(error.message || "Failed to save About content.");
+    return merged;
+  }
+
+  await ensureDatabaseSeeded();
   await putRecord(STORE_NAMES.SETTINGS, {
     key: SETTINGS_KEYS.ABOUT,
     value: merged

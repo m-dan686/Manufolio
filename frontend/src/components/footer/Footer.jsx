@@ -17,8 +17,26 @@ function getSocialIcon(name) {
 }
 
 const Footer = () => {
-  const { settings } = usePortfolio();
-  const socials = settings.socialLinks || [];
+  const { settings, externalLinks } = usePortfolio();
+  const baseSocials = settings.socialLinks || [];
+  const publishedProfileLinks = (externalLinks || []).filter(
+    (l) =>
+      l.isPublished !== false &&
+      !l.relatedProjectId &&
+      ["LinkedIn", "Personal website", "GitHub repositories"].includes(l.category)
+  );
+
+  const seenUrls = new Set();
+  const socials = [...baseSocials, ...publishedProfileLinks]
+    .map((item) => ({
+      name: item.name || item.title,
+      url: item.url
+    }))
+    .filter((item) => {
+      if (!item.url || seenUrls.has(item.url)) return false;
+      seenUrls.add(item.url);
+      return true;
+    });
   const footerRef = useRef(null);
 
   useEffect(() => {

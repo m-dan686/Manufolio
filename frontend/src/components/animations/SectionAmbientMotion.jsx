@@ -9,12 +9,12 @@ const SectionAmbientMotion = () => {
         style={{
           top: "22%",
           left: "10%",
-          background: "radial-gradient(circle, rgba(31, 157, 85, 0.14) 0%, transparent 70%)"
+          background: "radial-gradient(circle, rgba(21, 150, 92, 0.08) 0%, transparent 70%)"
         }}
-        initial={{ opacity: 0, scale: 0.8 }}
-        whileInView={{ opacity: 0.85, scale: 1 }}
+        initial={{ opacity: 0, scale: 0.85 }}
+        whileInView={{ opacity: 0.9, scale: 1 }}
         viewport={{ once: true, amount: 0.2 }}
-        transition={{ duration: 1.2 }}
+        transition={{ duration: 1.1 }}
       />
 
       <motion.div
@@ -22,12 +22,12 @@ const SectionAmbientMotion = () => {
         style={{
           top: "42%",
           right: "8%",
-          background: "radial-gradient(circle, rgba(255, 122, 0, 0.13) 0%, transparent 70%)"
+          background: "radial-gradient(circle, rgba(242, 140, 40, 0.07) 0%, transparent 70%)"
         }}
-        initial={{ opacity: 0, scale: 0.8 }}
-        whileInView={{ opacity: 0.85, scale: 1 }}
+        initial={{ opacity: 0, scale: 0.85 }}
+        whileInView={{ opacity: 0.9, scale: 1 }}
         viewport={{ once: true, amount: 0.2 }}
-        transition={{ duration: 1.2 }}
+        transition={{ duration: 1.1 }}
       />
 
       <motion.div
@@ -35,12 +35,12 @@ const SectionAmbientMotion = () => {
         style={{
           top: "65%",
           left: "15%",
-          background: "radial-gradient(circle, rgba(31, 157, 85, 0.12) 0%, transparent 70%)"
+          background: "radial-gradient(circle, rgba(21, 150, 92, 0.07) 0%, transparent 70%)"
         }}
-        initial={{ opacity: 0, scale: 0.8 }}
-        whileInView={{ opacity: 0.85, scale: 1 }}
+        initial={{ opacity: 0, scale: 0.85 }}
+        whileInView={{ opacity: 0.9, scale: 1 }}
         viewport={{ once: true, amount: 0.2 }}
-        transition={{ duration: 1.2 }}
+        transition={{ duration: 1.1 }}
       />
 
       <motion.div
@@ -48,12 +48,12 @@ const SectionAmbientMotion = () => {
         style={{
           top: "88%",
           right: "12%",
-          background: "radial-gradient(circle, rgba(255, 122, 0, 0.12) 0%, transparent 70%)"
+          background: "radial-gradient(circle, rgba(242, 140, 40, 0.07) 0%, transparent 70%)"
         }}
-        initial={{ opacity: 0, scale: 0.8 }}
-        whileInView={{ opacity: 0.85, scale: 1 }}
+        initial={{ opacity: 0, scale: 0.85 }}
+        whileInView={{ opacity: 0.9, scale: 1 }}
         viewport={{ once: true, amount: 0.2 }}
-        transition={{ duration: 1.2 }}
+        transition={{ duration: 1.1 }}
       />
     </div>
   );

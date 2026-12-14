@@ -1,8 +1,8 @@
 export const defaultSettings = {
   ownerName: "Manu Anandan G",
   brandName: "Manufolio",
-  brandTagline: "SIGNAL WORKSHOP",
   roleTitle: "Software Engineer | AI & Machine Learning Enthusiast",
+  roles: ["Software Engineer", "AI & Machine Learning Enthusiast"],
   heroBadge: "01 / B.TECH IT — THIRD YEAR",
   heroSummary:
     "Third-year B.Tech Information Technology student at Sri Krishna College of Technology, Coimbatore (CGPA: 8.70 / 10.00, Department 3rd Rank). Strong foundation in Python, Java, C++, React, Node.js, Express, MySQL, AI, and Machine Learning.",

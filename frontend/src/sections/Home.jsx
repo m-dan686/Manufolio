@@ -2,12 +2,23 @@ import React, { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { MotionPathPlugin } from "gsap/MotionPathPlugin";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { FiDownload, FiArrowRight, FiGithub, FiLinkedin, FiTwitter, FiInstagram, FiGlobe } from "react-icons/fi";
-import { TextRoll } from "../components/ui/text-roll";
+import {
+  FiDownload,
+  FiArrowRight,
+  FiGithub,
+  FiLinkedin,
+  FiTwitter,
+  FiInstagram,
+  FiGlobe,
+  FiPhone,
+  FiMail
+} from "react-icons/fi";
+import { RoleRotator } from "../components/ui/text-roll";
 import { InfiniteSlider } from "../components/ui/infinite-slider";
 import { scrollToSection } from "../utils/smoothScroll";
 import { usePortfolio } from "../context/PortfolioContext";
 import { resolveAssetUrl } from "../utils/formatting";
+import { triggerResourceDownload } from "../services/fileService";
 
 gsap.registerPlugin(MotionPathPlugin, ScrollTrigger);
 
@@ -27,141 +38,152 @@ function getSocialIcon(name) {
 }
 
 const Home = () => {
-  const { settings, projects, certificates } = usePortfolio();
+  const { settings, projects, certificates, activeResume } = usePortfolio();
   const containerRef = useRef(null);
 
+  const visibleProjects = (projects || []).filter((p) => p.isPublished !== false);
+  const visibleCertificates = (certificates || []).filter((c) => c.isPublished !== false);
   const socialLinks = settings.socialLinks || [];
   const ownerName = settings.ownerName || "Manu Anandan G";
-  const nameWords = ownerName.split(" ");
-  const roleTitle = settings.roleTitle || "Software Engineer | AI & Machine Learning Enthusiast";
+  const rolesList =
+    Array.isArray(settings.roles) && settings.roles.length > 0
+      ? settings.roles
+      : ["Software Engineer", "AI & Machine Learning Enthusiast"];
+
+  const resumeHref = activeResume?.fileUrl
+    ? resolveAssetUrl(activeResume.fileUrl)
+    : resolveAssetUrl(settings.resumePath || "files/Manu Anandan G - Resume.pdf");
+
+  const handleResumeDownload = (e) => {
+    if (activeResume?.fileId) {
+      e.preventDefault();
+      triggerResourceDownload({
+        fileId: activeResume.fileId,
+        filePath: activeResume.fileUrl || activeResume.filePath,
+        name: activeResume.fileName || "Manu Anandan G - Resume.pdf",
+        title: activeResume.title || "Resume"
+      }).catch(() => {});
+    }
+  };
 
   useEffect(() => {
     const prefersReducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-    if (!containerRef.current) return undefined;
+    if (!containerRef.current || prefersReducedMotion) return undefined;
 
     const ctx = gsap.context(() => {
-      if (!prefersReducedMotion) {
-        const heroTl = gsap.timeline({ defaults: { ease: "power4.out" } });
+      const heroTl = gsap.timeline({ defaults: { ease: "power4.out" } });
 
-        heroTl
-          .fromTo(
-            ".hero-badge",
-            { y: 25, opacity: 0 },
-            { y: 0, opacity: 1, duration: 0.6 }
-          )
-          .fromTo(
-            ".hero-name-word",
-            { y: 85, opacity: 0, rotateX: -20 },
-            { y: 0, opacity: 1, rotateX: 0, stagger: 0.08, duration: 0.95 },
-            "-=0.3"
-          )
-          .fromTo(
-            ".hero-role",
-            { y: 35, opacity: 0 },
-            { y: 0, opacity: 1, duration: 0.75 },
-            "-=0.4"
-          )
-          .fromTo(
-            ".hero-desc",
-            { y: 25, opacity: 0 },
-            { y: 0, opacity: 1, duration: 0.75 },
-            "-=0.35"
-          )
-          .fromTo(
-            ".hero-meta",
-            { y: 20, opacity: 0 },
-            { y: 0, opacity: 1, duration: 0.6, stagger: 0.1 },
-            "-=0.3"
-          )
-          .fromTo(
-            ".hero-cta",
-            { y: 20, opacity: 0, scale: 0.95 },
-            { y: 0, opacity: 1, scale: 1, stagger: 0.12, duration: 0.6 },
-            "-=0.3"
-          )
-          .fromTo(
-            ".hero-image-wrapper",
-            { scale: 0.82, opacity: 0 },
-            { scale: 1, opacity: 1, duration: 1, ease: "power3.out" },
-            "-=0.7"
-          )
-          .fromTo(
-            ".orbit-ring-orange",
-            { scale: 0.5, opacity: 0 },
-            { scale: 1, opacity: 1, duration: 0.8 },
-            "-=0.7"
-          )
-          .fromTo(
-            ".orbit-ring-green",
-            { scale: 0.5, opacity: 0 },
-            { scale: 1, opacity: 1, duration: 0.8 },
-            "-=0.6"
-          )
-          .fromTo(
-            ".orbiting-stat",
-            { scale: 0, opacity: 0 },
-            { scale: 1, opacity: 1, stagger: 0.15, duration: 0.6, ease: "back.out(1.7)" },
-            "-=0.4"
-          );
+      heroTl
+        .fromTo(
+          ".hero-badge",
+          { y: 20, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.55 }
+        )
+        .fromTo(
+          ".hero-name-line",
+          { y: 65, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.85 },
+          "-=0.25"
+        )
+        .fromTo(
+          ".hero-role",
+          { y: 24, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.65 },
+          "-=0.4"
+        )
+        .fromTo(
+          ".hero-desc",
+          { y: 20, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.65 },
+          "-=0.35"
+        )
+        .fromTo(
+          ".hero-meta",
+          { y: 16, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.55, stagger: 0.08 },
+          "-=0.3"
+        )
+        .fromTo(
+          ".hero-cta",
+          { y: 16, opacity: 0, scale: 0.96 },
+          { y: 0, opacity: 1, scale: 1, stagger: 0.1, duration: 0.55 },
+          "-=0.3"
+        )
+        .fromTo(
+          ".hero-image-wrapper",
+          { scale: 0.88, opacity: 0 },
+          { scale: 1, opacity: 1, duration: 0.85, ease: "power3.out" },
+          "-=0.65"
+        )
+        .fromTo(
+          ".orbit-ring-orange, .orbit-ring-green",
+          { scale: 0.72, opacity: 0 },
+          { scale: 1, opacity: 1, stagger: 0.1, duration: 0.7 },
+          "-=0.6"
+        )
+        .fromTo(
+          ".orbiting-stat",
+          { scale: 0, opacity: 0 },
+          { scale: 1, opacity: 1, stagger: 0.12, duration: 0.55, ease: "back.out(1.6)" },
+          "-=0.35"
+        );
 
-        gsap.to(".orbit-ring-green", {
-          rotation: 18,
-          yPercent: -10,
-          ease: "none",
-          scrollTrigger: {
-            trigger: containerRef.current,
-            start: "top top",
-            end: "bottom top",
-            scrub: 2,
-          },
-        });
+      gsap.to(".orbit-ring-green", {
+        rotation: 16,
+        yPercent: -8,
+        ease: "none",
+        scrollTrigger: {
+          trigger: containerRef.current,
+          start: "top top",
+          end: "bottom top",
+          scrub: 2,
+        },
+      });
 
-        gsap.to(".orbit-ring-orange", {
-          rotation: -14,
-          yPercent: -6,
-          ease: "none",
-          scrollTrigger: {
-            trigger: containerRef.current,
-            start: "top top",
-            end: "bottom top",
-            scrub: 1.5,
-          },
-        });
+      gsap.to(".orbit-ring-orange", {
+        rotation: -12,
+        yPercent: -5,
+        ease: "none",
+        scrollTrigger: {
+          trigger: containerRef.current,
+          start: "top top",
+          end: "bottom top",
+          scrub: 1.5,
+        },
+      });
 
-        gsap.to(".hero-image-wrapper", {
-          yPercent: -6,
-          scale: 1.02,
-          ease: "none",
-          scrollTrigger: {
-            trigger: containerRef.current,
-            start: "top top",
-            end: "bottom top",
-            scrub: 1.5,
-          },
-        });
+      gsap.to(".hero-image-wrapper", {
+        yPercent: -5,
+        ease: "none",
+        scrollTrigger: {
+          trigger: containerRef.current,
+          start: "top top",
+          end: "bottom top",
+          scrub: 1.5,
+        },
+      });
 
-        gsap.to(".orbiting-projects", {
-          motionPath: {
-            path: "#orbitPathProjects",
-            align: "#orbitPathProjects",
-            alignOrigin: [0.5, 0.5],
-          },
-          duration: 16,
-          repeat: -1,
-          ease: "linear",
-        });
+      gsap.to(".orbiting-projects", {
+        motionPath: {
+          path: "#orbitPathProjects",
+          align: "#orbitPathProjects",
+          alignOrigin: [0.5, 0.5],
+        },
+        duration: 18,
+        repeat: -1,
+        ease: "linear",
+      });
 
-        gsap.to(".orbiting-certificates", {
-          motionPath: {
-            path: "#orbitPathCerts",
-            align: "#orbitPathCerts",
-            alignOrigin: [0.5, 0.5],
-          },
-          duration: 22,
-          repeat: -1,
-          ease: "linear",
-        });
-      }
+      gsap.to(".orbiting-certificates", {
+        motionPath: {
+          path: "#orbitPathCerts",
+          align: "#orbitPathCerts",
+          alignOrigin: [0.5, 0.5],
+        },
+        duration: 24,
+        repeat: -1,
+        ease: "linear",
+      });
     }, containerRef);
 
     return () => ctx.revert();
@@ -171,20 +193,21 @@ const Home = () => {
     const ripple = document.createElement("span");
     ripple.className = "absolute inset-0 rounded-full animate-ripple pointer-events-none";
     e.currentTarget.appendChild(ripple);
-    setTimeout(() => ripple.remove(), 800);
+    setTimeout(() => ripple.remove(), 750);
   };
 
   return (
-    <section id="home" ref={containerRef} className="relative min-h-[94vh] flex flex-col justify-between overflow-hidden">
-      <div className="container mx-auto px-6 grid lg:grid-cols-2 gap-12 items-center relative z-10 my-auto py-16">
-        <div className="space-y-5">
+    <section id="home" ref={containerRef} className="relative min-h-[92vh] flex flex-col justify-between overflow-hidden">
+      <div className="container mx-auto px-6 grid lg:grid-cols-12 gap-10 xl:gap-12 items-center relative z-10 my-auto py-14 lg:py-16">
+        {/* Left Column */}
+        <div className="lg:col-span-7 space-y-5">
           <div className="flex flex-wrap items-center gap-3">
             <span
               className="hero-badge text-xs font-mono font-bold tracking-widest uppercase px-3 py-1 rounded-full"
               style={{
                 backgroundColor: "var(--green-soft)",
                 color: "var(--green)",
-                border: "1px solid rgba(var(--green-rgb), 0.25)"
+                border: "1px solid rgba(var(--green-rgb), 0.28)"
               }}
             >
               {settings.heroBadge || "01 / B.TECH IT — THIRD YEAR"}
@@ -195,62 +218,75 @@ const Home = () => {
           </div>
 
           <h1
-            className="text-5xl md:text-6xl lg:text-7xl font-extrabold leading-tight tracking-tight flex flex-wrap gap-x-[0.25em]"
+            className="hero-name font-extrabold sm:whitespace-nowrap overflow-hidden"
             style={{ color: "var(--text-primary)" }}
           >
-            {nameWords.map((word, i) => (
-              <span key={`${word}-${i}`} className="inline-block overflow-hidden py-1">
-                <span className="hero-name-word inline-block transform-gpu will-change-transform">
-                  {word}
-                </span>
-              </span>
-            ))}
+            <span className="hero-name-line inline-block transform-gpu will-change-transform">
+              {ownerName}
+            </span>
           </h1>
 
           <h2 className="hero-role text-xl md:text-2xl font-bold" style={{ color: "var(--orange)" }}>
-            <TextRoll text={roleTitle} />
+            <RoleRotator roles={rolesList} />
           </h2>
 
-          <p className="hero-desc text-base leading-relaxed max-w-lg" style={{ color: "var(--text-secondary)" }}>
+          <p className="hero-desc text-base leading-relaxed max-w-xl" style={{ color: "var(--text-secondary)" }}>
             {settings.heroSummary}
           </p>
 
           <div className="flex flex-wrap items-center gap-3 hero-meta pt-1">
-            <span
-              className="text-xs font-mono px-2.5 py-1 rounded border whitespace-nowrap max-w-full truncate"
-              style={{ borderColor: "var(--border-neutral)", color: "var(--text-secondary)" }}
-            >
-              PHONE: {settings.phone}
-            </span>
-            <span
-              className="text-xs font-mono px-2.5 py-1 rounded border whitespace-nowrap max-w-full truncate"
-              style={{ borderColor: "var(--border-neutral)", color: "var(--text-secondary)" }}
-            >
-              EMAIL: {settings.email}
-            </span>
+            {settings.phone && (
+              <a
+                href={`tel:${settings.phone}`}
+                className="inline-flex items-center gap-2 text-xs font-mono px-3 py-1.5 rounded-lg border transition-colors hover:border-[var(--green)] hover:text-[var(--green)] whitespace-nowrap"
+                style={{
+                  backgroundColor: "var(--card-bg)",
+                  borderColor: "var(--border-neutral)",
+                  color: "var(--text-secondary)"
+                }}
+              >
+                <FiPhone className="text-[var(--green)]" />
+                <span>{settings.phone}</span>
+              </a>
+            )}
+            {settings.email && (
+              <a
+                href={`mailto:${settings.email}`}
+                className="inline-flex items-center gap-2 text-xs font-mono px-3 py-1.5 rounded-lg border transition-colors hover:border-[var(--orange)] hover:text-[var(--orange)] whitespace-nowrap max-w-full truncate"
+                style={{
+                  backgroundColor: "var(--card-bg)",
+                  borderColor: "var(--border-neutral)",
+                  color: "var(--text-secondary)"
+                }}
+              >
+                <FiMail className="text-[var(--orange)] flex-shrink-0" />
+                <span className="truncate">{settings.email}</span>
+              </a>
+            )}
           </div>
 
-          <div className="flex flex-wrap items-center gap-4 pt-4">
+          <div className="flex flex-wrap items-center gap-4 pt-3">
             <button
               type="button"
               onClick={() => scrollToSection("#projects")}
-              className="hero-cta cursor-pointer border-none inline-flex items-center gap-2 px-7 py-3.5 rounded-xl font-bold text-[#0B0C10] transition-all duration-250 hover:shadow-lg hover:-translate-y-0.5"
-              style={{ backgroundColor: "#FF8A1F" }}
+              className="hero-cta cursor-pointer border-none inline-flex items-center gap-2 px-7 py-3.5 rounded-xl font-bold text-[#0B0D0C] transition-transform duration-200 hover:-translate-y-0.5"
+              style={{ backgroundColor: "var(--orange-solid)" }}
             >
               View Projects <FiArrowRight />
             </button>
             <a
-              href={resolveAssetUrl(settings.resumePath || "files/Manu Anandan G - Resume.pdf")}
+              href={resumeHref}
+              onClick={handleResumeDownload}
               target="_blank"
               rel="noopener noreferrer"
-              className="hero-cta inline-flex items-center gap-2 px-7 py-3.5 rounded-xl font-bold border-2 transition-all duration-250 hover:shadow-lg hover:-translate-y-0.5"
+              className="hero-cta inline-flex items-center gap-2 px-7 py-3.5 rounded-xl font-bold border-2 transition-transform duration-200 hover:-translate-y-0.5"
               style={{ borderColor: "var(--green)", color: "var(--green)" }}
             >
               Download Resume <FiDownload />
             </a>
           </div>
 
-          <div className="flex items-center gap-4 pt-3 hero-meta">
+          <div className="flex items-center gap-4 pt-2 hero-meta">
             <span className="text-xs font-mono text-[var(--text-muted)]">CONNECT:</span>
             {socialLinks.map((social) => (
               <a
@@ -268,42 +304,47 @@ const Home = () => {
           </div>
         </div>
 
-        <div className="relative flex justify-center items-center h-[380px] sm:h-[440px] lg:h-[500px]">
-          <div className="orbit-ring-orange absolute w-[220px] h-[220px] sm:w-[280px] sm:h-[280px] rounded-full pointer-events-none" />
-          <div className="orbit-ring-green absolute w-[320px] h-[320px] sm:w-[420px] sm:h-[420px] rounded-full pointer-events-none" />
+        {/* Right Column: Enlarged Circular Profile Photo + Scaled Orbital Rings */}
+        <div className="lg:col-span-5 relative flex justify-center items-center h-[340px] sm:h-[430px] lg:h-[480px] xl:h-[520px]">
+          <div className="orbit-ring-orange absolute w-[268px] h-[268px] sm:w-[330px] sm:h-[330px] lg:w-[378px] lg:h-[378px] xl:w-[412px] xl:h-[412px] rounded-full pointer-events-none" />
+          <div className="orbit-ring-green absolute w-[326px] h-[326px] sm:w-[410px] sm:h-[410px] lg:w-[462px] lg:h-[462px] xl:w-[500px] xl:h-[500px] rounded-full pointer-events-none" />
 
           <button
             type="button"
             onClick={handleImageClick}
-            aria-label={`${ownerName} portrait ripple interaction`}
-            className="hero-image-wrapper relative w-52 h-52 sm:w-56 sm:h-56 lg:w-64 lg:h-64 rounded-full overflow-hidden shadow-xl cursor-pointer bg-transparent p-0"
+            aria-label={`${ownerName} profile photo interaction`}
+            className="hero-image-wrapper relative w-[230px] h-[230px] sm:w-[280px] sm:h-[280px] md:w-[300px] md:h-[300px] lg:w-[330px] lg:h-[330px] xl:w-[360px] xl:h-[360px] rounded-full overflow-hidden shadow-lg cursor-pointer bg-transparent p-0"
             style={{ border: "4px solid var(--green)" }}
           >
             <img
               src={resolveAssetUrl(settings.profileImage || "files/portfolio_images/photo2.webp")}
               alt={ownerName}
-              width={256}
-              height={256}
+              width={360}
+              height={360}
               loading="eager"
-              className="w-full h-full object-cover"
+              className="w-full h-full object-cover object-top"
             />
           </button>
 
-          <svg className="absolute w-[320px] h-[320px] sm:w-[460px] sm:h-[460px] lg:w-[500px] lg:h-[500px] pointer-events-none" viewBox="0 0 500 500" aria-hidden="true">
-            <path id="orbitPathProjects" d="M 250,90 A 160,160 0 1,1 249.9,90" fill="none" stroke="none" />
-            <path id="orbitPathCerts" d="M 250,45 A 205,205 0 1,1 249.9,45" fill="none" stroke="none" />
-            <circle cx="250" cy="250" r="160" fill="none" stroke="rgba(255, 122, 0, 0.18)" strokeWidth="1" strokeDasharray="4 8" />
-            <circle cx="250" cy="250" r="205" fill="none" stroke="rgba(31, 157, 85, 0.18)" strokeWidth="1" strokeDasharray="6 10" />
+          <svg
+            className="absolute w-[336px] h-[336px] sm:w-[430px] sm:h-[430px] lg:w-[480px] lg:h-[480px] xl:w-[520px] xl:h-[520px] pointer-events-none"
+            viewBox="0 0 560 560"
+            aria-hidden="true"
+          >
+            <path id="orbitPathProjects" d="M 280,75 A 205,205 0 1,1 279.9,75" fill="none" stroke="none" />
+            <path id="orbitPathCerts" d="M 280,32 A 248,248 0 1,1 279.9,32" fill="none" stroke="none" />
+            <circle cx="280" cy="280" r="205" fill="none" stroke="rgba(242, 140, 40, 0.22)" strokeWidth="1" strokeDasharray="4 8" />
+            <circle cx="280" cy="280" r="248" fill="none" stroke="rgba(21, 150, 92, 0.22)" strokeWidth="1" strokeDasharray="6 10" />
           </svg>
 
           <button
             type="button"
             onClick={() => scrollToSection("#projects")}
-            className="orbiting-projects orbiting-stat absolute px-4 py-2.5 rounded-xl text-center shadow-lg cursor-pointer transition-transform hover:scale-110 z-20 pointer-events-auto"
+            className="orbiting-projects orbiting-stat absolute px-3.5 py-2 rounded-xl text-center shadow-md cursor-pointer transition-transform hover:scale-110 z-20 pointer-events-auto"
             style={{ backgroundColor: "var(--card-bg)", border: "1.5px solid var(--orange)" }}
           >
             <span className="text-sm font-extrabold font-mono" style={{ color: "var(--orange)" }}>
-              {projects.length}
+              {visibleProjects.length}
             </span>
             <span className="block text-[0.6rem] font-mono font-bold uppercase tracking-wider" style={{ color: "var(--text-primary)" }}>
               Projects
@@ -313,11 +354,11 @@ const Home = () => {
           <button
             type="button"
             onClick={() => scrollToSection("#certifications")}
-            className="orbiting-certificates orbiting-stat absolute px-4 py-2.5 rounded-xl text-center shadow-lg cursor-pointer transition-transform hover:scale-110 z-20 pointer-events-auto"
+            className="orbiting-certificates orbiting-stat absolute px-3.5 py-2 rounded-xl text-center shadow-md cursor-pointer transition-transform hover:scale-110 z-20 pointer-events-auto"
             style={{ backgroundColor: "var(--card-bg)", border: "1.5px solid var(--green)" }}
           >
             <span className="text-sm font-extrabold font-mono" style={{ color: "var(--green)" }}>
-              {certificates.length}+
+              {visibleCertificates.length}+
             </span>
             <span className="block text-[0.6rem] font-mono font-bold uppercase tracking-wider" style={{ color: "var(--text-primary)" }}>
               Certificates

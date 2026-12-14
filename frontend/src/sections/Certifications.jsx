@@ -1,7 +1,7 @@
 import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { FiSearch } from "react-icons/fi";
+import { FiSearch, FiFileText } from "react-icons/fi";
 import ResolvedImage from "../components/ResolvedImage";
 import { BorderTrail } from "../components/ui/border-trail";
 import TextReveal from "../components/animations/TextReveal";
@@ -18,23 +18,28 @@ const Certifications = () => {
   const [activeCategory, setActiveCategory] = useState("All");
   const sectionRef = useRef(null);
 
+  const publishedCertificates = useMemo(
+    () => (certificates || []).filter((c) => c.isPublished !== false),
+    [certificates]
+  );
+
   const categories = useMemo(() => {
-    const unique = new Set(certificates.map((c) => c.category || "General").filter(Boolean));
+    const unique = new Set(publishedCertificates.map((c) => c.category || "General").filter(Boolean));
     return ["All", ...Array.from(unique)];
-  }, [certificates]);
+  }, [publishedCertificates]);
 
   const filteredCertificates = useMemo(() => {
     const query = searchTerm.trim().toLowerCase();
-    return certificates.filter((cert) => {
+    return publishedCertificates.filter((cert) => {
       const catMatch = activeCategory === "All" || (cert.category || "General") === activeCategory;
       const queryMatch =
         !query ||
-        [cert.title, cert.issuer, cert.category, cert.date]
+        [cert.title, cert.issuer, cert.issuingOrganization, cert.category, cert.date, cert.issueDate]
           .filter(Boolean)
           .some((field) => String(field).toLowerCase().includes(query));
       return catMatch && queryMatch;
     });
-  }, [certificates, searchTerm, activeCategory]);
+  }, [publishedCertificates, searchTerm, activeCategory]);
 
   useEffect(() => {
     const prefersReducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
@@ -114,6 +119,9 @@ const Certifications = () => {
       };
     }, sectionRef);
 
+    if (typeof import.meta !== "undefined" && import.meta.env?.MODE !== "test") {
+      ScrollTrigger.refresh();
+    }
     return () => ctx.revert();
   }, [filteredCertificates.length]);
 
@@ -130,7 +138,7 @@ const Certifications = () => {
                 border: "1px solid rgba(var(--green-rgb), 0.2)"
               }}
             >
-              05 / CERTIFICATIONS
+              06 / CERTIFICATIONS
             </span>
             <span className="text-xs font-mono text-[var(--text-muted)]">VERIFIED CREDENTIALS</span>
           </div>
@@ -190,16 +198,25 @@ const Certifications = () => {
               >
                 <BorderTrail color={index % 2 === 0 ? "var(--orange)" : "var(--green)"} duration={5} />
 
-                <div className="overflow-hidden aspect-video w-full relative">
-                  <ResolvedImage
-                    src={cert.image}
-                    fileId={cert.imageFileId}
-                    alt={cert.title}
-                    loading="lazy"
-                    width={640}
-                    height={360}
-                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                  />
+                <div className="overflow-hidden aspect-video w-full relative bg-black/30">
+                  {cert.thumbnailUrl || cert.image || cert.imageFileId ? (
+                    <ResolvedImage
+                      src={cert.thumbnailUrl || cert.image}
+                      fileId={cert.imageFileId}
+                      alt={cert.title}
+                      loading="lazy"
+                      width={640}
+                      height={360}
+                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    />
+                  ) : (
+                    <div className="w-full h-full flex flex-col items-center justify-center p-4 text-center">
+                      <FiFileText className="text-3xl text-[var(--orange)] mb-2" />
+                      <span className="text-[0.68rem] font-mono uppercase tracking-widest text-[var(--text-muted)]">
+                        PDF Credential
+                      </span>
+                    </div>
+                  )}
                   <div className="absolute top-3 left-3 px-2.5 py-1 rounded text-[0.65rem] font-mono font-bold bg-black/60 backdrop-blur-sm text-white border border-white/10">
                     CREDENTIAL #{String(index + 1).padStart(2, "0")}
                   </div>
@@ -233,12 +250,14 @@ const Certifications = () => {
             <CertificateModal
               isOpen={Boolean(selectedCert)}
               onClose={() => setSelectedCert(null)}
-              pdf={selectedCert?.pdf}
-              image={selectedCert?.image}
+              pdf={selectedCert?.pdf || selectedCert?.fileUrl}
+              image={selectedCert?.image || selectedCert?.thumbnailUrl}
               fileId={selectedCert?.pdfFileId || selectedCert?.imageFileId}
               title={selectedCert?.title}
-              issuer={selectedCert?.issuer}
-              date={selectedCert?.date}
+              issuer={selectedCert?.issuingOrganization || selectedCert?.issuer}
+              date={selectedCert?.issueDate || selectedCert?.date}
+              description={selectedCert?.description}
+              credentialUrl={selectedCert?.credentialUrl}
             />
           )}
         </Suspense>

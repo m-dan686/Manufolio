@@ -5,9 +5,10 @@ const spineSections = [
   { id: 'home', num: '01', name: 'HOME' },
   { id: 'about', num: '02', name: 'ABOUT' },
   { id: 'projects', num: '03', name: 'PROJECTS' },
-  { id: 'downloads', num: '04', name: 'DOWNLOADS' },
-  { id: 'certifications', num: '05', name: 'CERTIFICATIONS' },
-  { id: 'contact', num: '06', name: 'CONTACT' },
+  { id: 'gallery', num: '04', name: 'GALLERY' },
+  { id: 'downloads', num: '05', name: 'DOWNLOADS' },
+  { id: 'certifications', num: '06', name: 'CERTIFICATIONS' },
+  { id: 'contact', num: '07', name: 'CONTACT' },
 ];
 
 const EditorialSpine = () => {

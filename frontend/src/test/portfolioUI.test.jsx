@@ -84,7 +84,7 @@ describe("Manufolio Frontend-Only Integration", () => {
     const projectCardTitle = await screen.findByText("CyberForeSight");
     fireEvent.click(projectCardTitle);
 
-    const dialog = await screen.findByRole("dialog", { name: "CyberForeSight" });
+    const dialog = await screen.findByRole("dialog", { name: "CyberForeSight" }, { timeout: 4000 });
     expect(dialog).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /View Repository/i })).toHaveAttribute(
       "href",

@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { FiDownload, FiFileText, FiLock, FiX, FiCheckCircle } from "react-icons/fi";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -10,12 +10,35 @@ import { triggerResourceDownload } from "../services/fileService";
 gsap.registerPlugin(ScrollTrigger);
 
 const Downloads = () => {
-  const { downloads } = usePortfolio();
+  const { downloads, activeResume } = usePortfolio();
   const sectionRef = useRef(null);
   const [selectedFile, setSelectedFile] = useState(null);
   const [passwordInput, setPasswordInput] = useState("");
   const [errorMsg, setErrorMsg] = useState("");
   const [downloadError, setDownloadError] = useState("");
+
+  const mergedDownloads = useMemo(() => {
+    const base = Array.isArray(downloads) ? [...downloads] : [];
+    if (!activeResume) return base;
+    const resumeIdx = base.findIndex(
+      (item) => item.id === "resume-pdf" || String(item.category || "").toLowerCase() === "resume"
+    );
+    const syncedResume = {
+      id: "resume-pdf",
+      title: activeResume.title || "Professional Resume",
+      name: activeResume.fileName || "Manu Anandan G - Resume.pdf",
+      filePath: activeResume.fileUrl || activeResume.filePath || "files/Manu Anandan G - Resume.pdf",
+      fileId: activeResume.fileId || "",
+      category: "Resume",
+      version: activeResume.version || "",
+      protected: false
+    };
+    if (resumeIdx >= 0) {
+      base[resumeIdx] = { ...base[resumeIdx], ...syncedResume };
+      return base;
+    }
+    return [syncedResume, ...base];
+  }, [downloads, activeResume]);
 
   useEffect(() => {
     const prefersReducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
@@ -85,7 +108,7 @@ const Downloads = () => {
                 border: "1px solid rgba(var(--green-rgb), 0.2)"
               }}
             >
-              04 / DOWNLOADS
+              05 / DOWNLOADS
             </span>
             <span className="text-xs font-mono text-[var(--text-muted)]">DOCUMENT ARCHIVE</span>
           </div>
@@ -101,7 +124,7 @@ const Downloads = () => {
         </div>
 
         <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-5 max-w-6xl mx-auto">
-          {downloads.map((file, idx) => (
+          {mergedDownloads.map((file, idx) => (
             <div
               key={file.id || file.name}
               className="vault-card group relative overflow-hidden p-5 rounded-2xl transition-all duration-300 hover:-translate-y-1.5 cursor-pointer shadow-md flex flex-col justify-between"

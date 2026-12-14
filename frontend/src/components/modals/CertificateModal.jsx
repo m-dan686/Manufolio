@@ -1,10 +1,21 @@
 import React, { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { FiX, FiDownload } from "react-icons/fi";
+import { FiX, FiDownload, FiExternalLink } from "react-icons/fi";
 import { getStoredFile } from "../../services/fileService";
 import { resolveAssetUrl } from "../../utils/formatting";
 
-const CertificateModal = ({ isOpen, onClose, pdf, image, fileId, title, issuer, date }) => {
+const CertificateModal = ({
+  isOpen,
+  onClose,
+  pdf,
+  image,
+  fileId,
+  title,
+  issuer,
+  date,
+  description,
+  credentialUrl
+}) => {
   const [resolvedUrl, setResolvedUrl] = useState("");
   const [mimeType, setMimeType] = useState("");
 
@@ -46,9 +57,10 @@ const CertificateModal = ({ isOpen, onClose, pdf, image, fileId, title, issuer, 
 
   if (!isOpen) return null;
 
+  const cleanResolvedPath = String(resolvedUrl || "").split("?")[0].split("#")[0].toLowerCase();
   const isPdf =
     mimeType === "application/pdf" ||
-    resolvedUrl.toLowerCase().endsWith(".pdf") ||
+    cleanResolvedPath.endsWith(".pdf") ||
     resolvedUrl.startsWith("data:application/pdf");
 
   return createPortal(
@@ -76,6 +88,16 @@ const CertificateModal = ({ isOpen, onClose, pdf, image, fileId, title, issuer, 
             )}
           </div>
           <div className="flex items-center gap-2 flex-shrink-0">
+            {credentialUrl && (
+              <a
+                href={credentialUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="px-3 py-2 rounded-full bg-white/10 hover:bg-[var(--orange)] text-white text-xs font-mono font-bold flex items-center gap-1.5 transition-colors"
+              >
+                <FiExternalLink /> Verify
+              </a>
+            )}
             {resolvedUrl && (
               <a
                 href={resolvedUrl}
@@ -96,7 +118,13 @@ const CertificateModal = ({ isOpen, onClose, pdf, image, fileId, title, issuer, 
         </div>
 
         {/* Viewer */}
-        <div className="w-full h-full pt-16 bg-black">
+        <div className="w-full h-full pt-16 bg-black flex flex-col">
+          {description && (
+            <div className="px-6 py-2 text-xs text-white/80 border-b border-white/10 bg-[#121513] flex-shrink-0">
+              {description}
+            </div>
+          )}
+          <div className="flex-1 min-h-0">
           {isPdf ? (
             <iframe
               src={`${resolvedUrl}#toolbar=0&navpanes=0&scrollbar=1`}
@@ -110,6 +138,7 @@ const CertificateModal = ({ isOpen, onClose, pdf, image, fileId, title, issuer, 
               className="w-full h-full object-contain bg-black"
             />
           )}
+          </div>
         </div>
       </div>
     </div>,
